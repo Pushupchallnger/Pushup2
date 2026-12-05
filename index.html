@@ -88,9 +88,11 @@ nav .t{width:58px;font-size:.72rem;padding:6px 2px}
   <div class="card">
     <label>Email</label><input id="aemail" type="email" autocomplete="email" placeholder="you@gmail.com">
     <label>Password</label><input id="apass" type="password" autocomplete="current-password" placeholder="At least 6 characters">
-    <div class="bad" id="aerr" style="margin:6px 0"></div>
+    <div id="cpwrap" style="display:none"><label>Confirm password</label><input id="apass2" type="password" autocomplete="new-password" placeholder="Type the password again"></div>
+    <div class="bad" id="aerr" style="margin:6px 0"></div><div class="ok" id="aok" style="margin:6px 0"></div>
     <button id="alogin">Log in</button><div style="height:8px"></div>
-    <button class="sec" id="asignup">Create new account</button>
+    <button class="sec" id="asignup">Create new account</button><div style="height:8px"></div>
+    <button class="sec" id="aforgot">Forgot password?</button>
   </div>
 </div>
 
@@ -175,6 +177,7 @@ nav .t{width:58px;font-size:.72rem;padding:6px 2px}
       <div class="ranks" id="badges"></div>
     </div>
     <button class="sec" id="edit" style="margin-bottom:12px">Edit profile</button>
+    <div class="mut" id="pemail" style="margin-bottom:8px"></div>
     <button class="sec" id="logout" style="margin-bottom:12px">Log out</button>
     <button class="sec" id="adminbtn" style="margin-bottom:12px;display:none">🔐 Admin: members</button>
     <div class="card">
@@ -644,7 +647,7 @@ function afterDb(){
 async function initAdmin(){
   try{
     var d=db;if(!d)return;
-    await d.collection('members').limit(1).get();
+    try{await d.collection('members').limit(1).get()}catch(pe){$('pemail').textContent+=' \u00b7 admin check: '+(pe.code||pe.message);return}
     $('adminbtn').style.display='block';
     $('adminbtn').onclick=function(){
       $('admin').style.display='block';$('acount').textContent='Loading…';
@@ -670,23 +673,38 @@ async function initAdmin(){
 }
 var auth=null;
 function friendly(c){
-  var m={'auth/email-already-in-use':'This email already has an account. Tap Log in.','auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with this email. Tap Create new account.','auth/weak-password':'Password must be at least 6 characters.','auth/invalid-email':'That email does not look right.','auth/operation-not-allowed':'Email/Password login is not turned on in Firebase.','auth/network-request-failed':'No internet connection.','auth/unauthorized-domain':'This website is not allowed yet. Add it in Firebase > Authentication > Settings > Authorized domains.'};
+  var m={'auth/email-already-in-use':'This email already has an account. Tap Log in.','auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with this email. Tap Create new account.','auth/weak-password':'Password must be at least 6 characters.','auth/invalid-email':'That email does not look right.','auth/operation-not-allowed':'Email/Password login is not turned on in Firebase.','auth/network-request-failed':'No internet connection.','auth/missing-email':'Type your email first.','auth/too-many-requests':'Too many tries. Wait a few minutes and try again.','auth/unauthorized-domain':'This website is not allowed yet. Add it in Firebase > Authentication > Settings > Authorized domains.'};
   return m[c]||('Error: '+c);
 }
-function authGo(isNew){
-  var e=$('aemail').value.trim(),p=$('apass').value;
+var amode='login';
+function setMode(m){
+  amode=m;var sg=m==='signup';
+  $('cpwrap').style.display=sg?'block':'none';
+  $('alogin').textContent=sg?'Create account':'Log in';
+  $('asignup').textContent=sg?'I already have an account':'Create new account';
+  $('aerr').textContent='';$('aok').textContent='';
+}
+function authGo(){
+  var e=$('aemail').value.trim(),p=$('apass').value,isNew=amode==='signup';
+  $('aok').textContent='';
   if(!e||p.length<6)return $('aerr').textContent='Enter your email and a password of 6+ characters.';
+  if(isNew&&p!==$('apass2').value)return $('aerr').textContent='The two passwords do not match.';
   $('aerr').textContent='Please wait\u2026';
   (isNew?auth.createUserWithEmailAndPassword(e,p):auth.signInWithEmailAndPassword(e,p)).catch(function(x){$('aerr').textContent=friendly(x.code)});
 }
-$('alogin').onclick=function(){authGo(false)};
-$('asignup').onclick=function(){authGo(true)};
+$('alogin').onclick=authGo;
+$('asignup').onclick=function(){setMode(amode==='signup'?'login':'signup')};
+$('aforgot').onclick=function(){
+  var e=$('aemail').value.trim();$('aok').textContent='';
+  if(!e)return $('aerr').textContent='Type your email above first, then tap Forgot password.';
+  auth.sendPasswordResetEmail(e).then(function(){$('aerr').textContent='';$('aok').textContent='Reset link sent. Check your email and spam folder.'}).catch(function(x){$('aerr').textContent=friendly(x.code)});
+};
 $('logout').onclick=function(){auth.signOut().then(function(){['pu_profile','pu_days','pu_total','pu_best','pu_duel'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});location.reload()})};
 try{
   firebase.initializeApp(firebaseConfig);auth=firebase.auth();
   auth.onAuthStateChanged(async function(u){
     if(!u){db=null;myId=null;view('auth');return}
-    db=firebase.firestore();myId=u.uid;$('aerr').textContent='';
+    db=firebase.firestore();myId=u.uid;$('aerr').textContent='';$('pemail').textContent='Signed in as '+(u.email||'');
     if(!P){
       try{var s=await db.doc('members/'+myId).get();
         if(s.exists){var m=s.data();P={name:m.name,h:m.h,w:m.w,goal:m.goal,trial:m.joined||Date.now(),joined:m.joined||Date.now(),subUntil:m.subUntil||0};
