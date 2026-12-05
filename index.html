@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PushUp Pro</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--fg:#1c2433;--mut:#6b7587;--acc:#ff5a3c;--ok:#1fa971;--bad:#e5484d;--line:#e3e7ef;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141c;--card:#1a2030;--fg:#f2f4f8;--mut:#98a2b6;--line:#2a3247}}
+:root[data-theme="dark"]{--bg:#10141c;--card:#1a2030;--fg:#f2f4f8;--mut:#98a2b6;--line:#2a3247}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.v{display:none;max-width:520px;margin:0 auto;padding:14px}
+.v.on{display:block}
+h1{font-size:1.3rem;margin:4px 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+button{font:inherit;border:0;border-radius:12px;padding:13px 16px;background:var(--acc);color:#fff;font-weight:600;width:100%}
+button.sec{background:var(--line);color:var(--fg)}
+input,select{font:inherit;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);width:100%;margin:4px 0 10px}
+label{font-size:.85rem;color:var(--mut)}
+.mut{color:var(--mut);font-size:.9rem}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.bar{height:12px;background:var(--line);border-radius:8px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--acc);width:0}
+.big{font-size:4.5rem;font-weight:800;text-align:center;line-height:1;margin:8px 0}
+.msg{text-align:center;min-height:1.4em;font-weight:600}
+.vid{border-radius:14px;overflow:hidden;background:#000;aspect-ratio:4/3}
+video{width:100%;height:100%;object-fit:cover;display:block}
+ol{list-style:none;margin:6px 0 0;padding:0}
+li{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+li:last-child{border:0}li b:first-child{width:1.8rem;text-align:center}
+li span.n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}li.me{color:var(--acc)}
+.ctr{text-align:center}.ico{font-size:3.5rem}
+#app{padding-bottom:110px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;align-items:flex-end;background:var(--card);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+nav .t{background:none;color:var(--mut);width:70px;padding:6px;font-size:.8rem}
+nav .t.on{color:var(--acc)}
+nav .rec{width:72px;height:72px;border-radius:50%;margin-top:-34px;font-size:2rem;padding:0;box-shadow:0 4px 14px rgba(255,90,60,.5);border:4px solid var(--bg)}
+.full{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;background:var(--line);font-size:.8rem}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+button,.card{transition:transform .15s ease,box-shadow .25s ease,background .25s ease,opacity .25s ease}
+button:active{transform:scale(.96)}
+.bar i{transition:width .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes slideUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes glow{0%,100%{box-shadow:0 4px 14px rgba(255,90,60,.45)}50%{box-shadow:0 4px 26px rgba(255,90,60,.85)}}
+@keyframes flame{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.12) rotate(3deg)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25);color:var(--ok)}100%{transform:scale(1)}}
+.v.on,#home,#prof{animation:fadeUp .4s ease both}
+.full{animation:slideUp .35s cubic-bezier(.2,.8,.2,1) both}
+.card{animation:fadeUp .45s ease both}
+.card:nth-child(2){animation-delay:.05s}.card:nth-child(3){animation-delay:.1s}.card:nth-child(4){animation-delay:.15s}
+li{animation:fadeUp .4s ease both}
+li:nth-child(2){animation-delay:.05s}li:nth-child(3){animation-delay:.1s}li:nth-child(4){animation-delay:.15s}li:nth-child(5){animation-delay:.2s}
+nav .rec{animation:glow 2s ease-in-out infinite}
+nav .rec span{display:inline-block;animation:flame 1.4s ease-in-out infinite}
+#count.pop{animation:pop .35s ease}
+.msg{transition:color .2s ease}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.ranks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.rk{text-align:center;padding:10px 2px;border-radius:12px;border:1px solid var(--line);opacity:.45;filter:grayscale(1);transition:all .3s ease}
+.rk.done{opacity:1;filter:none}
+.rk.cur{opacity:1;filter:none;border-color:var(--acc);box-shadow:0 0 0 2px rgba(255,90,60,.25);transform:scale(1.06)}
+.rk i{font-style:normal;font-size:1.8rem;display:block}
+.rk b{font-size:.75rem;display:block}
+.rk span{font-size:.7rem;color:var(--mut)}
+.hero{text-align:center;padding:6px 0 14px}
+.avwrap{position:relative;width:112px;margin:0 auto 10px}
+.av{width:112px;height:112px;border-radius:50%;padding:6px;display:grid;place-items:center;transition:background .6s ease}
+.av span{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;font-size:2.8rem;font-weight:800;color:#fff;border:3px solid var(--bg)}
+.avr{position:absolute;right:-8px;bottom:-4px;background:var(--card);border:2px solid var(--line);border-radius:50%;width:42px;height:42px;display:grid;place-items:center;font-size:1.4rem}
+.hname{font-size:1.5rem;font-weight:800}
+.htitle{font-weight:700;color:var(--acc);margin:2px 0 8px;letter-spacing:.04em;text-transform:uppercase;font-size:.85rem}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 2px;text-align:center;animation:fadeUp .45s ease both}
+.st b{display:block;font-size:1.3rem}.st span{font-size:.7rem;color:var(--mut)}
+.rk small{display:block;font-size:.62rem;color:var(--mut);line-height:1.2}
+nav .t{width:58px;font-size:.72rem;padding:6px 2px}
+</style>
+</head>
+<body>
+
+<!-- Login -->
+<div class="v" id="auth">
+  <div class="ctr"><div class="ico">💪</div><h1>PushUp Pro</h1><div class="mut">Log in or create an account</div></div>
+  <div class="card">
+    <label>Email</label><input id="aemail" type="email" autocomplete="email" placeholder="you@gmail.com">
+    <label>Password</label><input id="apass" type="password" autocomplete="current-password" placeholder="At least 6 characters">
+    <div class="bad" id="aerr" style="margin:6px 0"></div>
+    <button id="alogin">Log in</button><div style="height:8px"></div>
+    <button class="sec" id="asignup">Create new account</button>
+  </div>
+</div>
+
+<!-- Create account -->
+<div class="v" id="onb">
+  <div class="ctr"><div class="ico">💪</div><h1>Create your account</h1></div>
+  <div class="card">
+    <label>Name</label><input id="iname" maxlength="16" placeholder="Your name">
+    <label>Height (cm)</label><input id="ih" type="number" inputmode="numeric" placeholder="170">
+    <label>Weight (kg)</label><input id="iw" type="number" inputmode="numeric" placeholder="65">
+    <label>Daily pushup goal</label>
+    <select id="ig"><option>10</option><option>20</option><option selected>30</option><option>50</option><option>100</option></select>
+    <div class="mut" style="margin:4px 0 10px">By continuing you agree that your name, height, weight and goal are saved in the app's member database, which only the app organiser can see. Your name also shows on leaderboards.</div>
+    <div class="bad" id="oerr"></div>
+    <button id="create">Continue</button>
+  </div>
+</div>
+
+<!-- Camera permission -->
+<div class="v ctr" id="cam" style="padding-top:60px">
+  <div class="ico">📷</div><h1>Allow camera</h1>
+  <p class="mut">PushUp Pro uses your camera to watch your movement and count only good pushups. Video stays on your phone and is never recorded or uploaded.</p>
+  <button id="allow">Allow camera</button><div style="height:8px"></div>
+  <button class="sec" id="skip">Not now</button>
+  <p class="bad" id="gmsg"></p>
+</div>
+
+<!-- App -->
+<div class="v" id="app">
+  <div id="home">
+    <h1 id="hi">Hi 👋</h1>
+    <div class="card">
+      <div class="row"><b>🎯 Today's goal</b><span class="mut" id="tg">0 / 30</span></div>
+      <div class="bar"><i id="tbar"></i></div>
+      <div class="mut" id="tmsg" style="margin-top:6px"></div>
+    </div>
+    <div class="card" style="background:linear-gradient(135deg,#ff5a3c,#ff9f43);color:#fff;border:0">
+      <div class="row"><b>👑 Sunday Grand Finale</b><span id="fcd" style="font-size:.8rem"></span></div>
+      <div class="row" style="margin:12px 0;text-align:center">
+        <div style="flex:1"><div style="font-size:1.6rem">🥇</div><b>₹1,000</b></div>
+        <div style="flex:1"><div style="font-size:1.6rem">🥈</div><b>₹500</b></div>
+        <div style="flex:1"><div style="font-size:1.6rem">🥉</div><b>₹100</b></div>
+      </div>
+      <div id="fme" style="font-size:.9rem"></div>
+      <button id="fgo" style="background:rgba(255,255,255,.25);margin-top:10px">View standings</button>
+    </div>
+    <div class="row" style="gap:12px">
+      <div class="card" style="flex:1"><div class="mut">🔥 Streak</div><b id="streak" style="font-size:1.6rem">0</b> <span class="mut">days</span></div>
+      <div class="card" style="flex:1"><div class="mut">📈 Best set</div><b id="best" style="font-size:1.6rem">0</b></div>
+    </div>
+    <div class="card">
+      <div class="row"><b id="rank"></b><span class="mut" id="total"></span></div>
+      <div class="bar"><i id="prog"></i></div>
+      <div class="mut" id="next" style="margin-top:6px"></div>
+    </div>
+    <div class="card">
+      <b>🎖️ All ranks</b>
+      <div class="ranks" id="ranks"></div>
+    </div>
+    <div class="card">
+      <b>🏆 Leaderboard</b>
+      <ol id="lb"><li class="mut">Loading…</li></ol>
+      <div class="mut" id="lbnote" style="margin-top:6px"></div>
+    </div>
+  </div>
+  <div id="prof" style="display:none">
+    <div class="hero">
+      <div class="avwrap"><div class="av" id="av"><span id="avl">A</span></div><div class="avr" id="avr">🌱</div></div>
+      <div class="hname" id="pn"></div>
+      <div class="htitle" id="ptitle"></div>
+      <span class="pill" id="psub"></span>
+      <div class="mut" id="pd" style="margin-top:8px"></div>
+    </div>
+    <div class="stats">
+      <div class="st"><b id="s1">0</b><span>Total</span></div>
+      <div class="st"><b id="s2">0</b><span>Best set</span></div>
+      <div class="st"><b id="s3">0</b><span>Streak</span></div>
+      <div class="st"><b id="s4">0</b><span>Active days</span></div>
+    </div>
+    <div class="card">
+      <b>🏅 Achievements</b>
+      <div class="ranks" id="badges"></div>
+    </div>
+    <button class="sec" id="edit" style="margin-bottom:12px">Edit profile</button>
+    <button class="sec" id="logout" style="margin-bottom:12px">Log out</button>
+    <button class="sec" id="adminbtn" style="margin-bottom:12px;display:none">🔐 Admin: members</button>
+    <div class="card">
+      <b>⭐ PushUp Pro: ₹100 / month</b>
+      <div class="mut" id="pst" style="margin:6px 0 10px"></div>
+      <button id="subbtn">Subscribe</button>
+    </div>
+  </div>
+</div>
+
+<div class="v" id="duelp" style="padding-bottom:110px">
+  <h1>⚔️ 1v1 Duel</h1>
+  <div class="card ctr"><div class="mut">Your trophies</div><div class="big" id="dtro" style="font-size:3rem">0</div><div class="mut" id="dwl"></div><div class="mut">Win +30 🏆 · Lose −20 🏆</div></div>
+  <div class="card ctr" id="dlock"><div class="ico">🔒</div><b>1v1 duels are a Pro feature</b><p class="mut">Subscribe for ₹100 / month to challenge other players and win trophies.</p><button id="dsub">Unlock for ₹100 / month</button></div>
+  <div id="dpro" style="display:none">
+    <div class="card ctr"><b>60-second duel</b><div class="mut" style="margin:6px 0 12px">Tap the button and you are matched with another player automatically. Most good pushups in 60 seconds wins.</div><button id="dfind">⚔️ Find opponent</button><div class="mut" id="dmsg" style="margin-top:8px"></div></div>
+  </div>
+</div>
+<div class="v" id="globp" style="padding-bottom:110px">
+  <h1>🏆 Global leaderboard</h1>
+  <div class="card">
+    <b>👑 Sunday Grand Finale: this week</b>
+    <div class="mut" style="margin:4px 0">Most pushups from Monday to Sunday midnight wins. 🥇 ₹1,000 · 🥈 ₹500 · 🥉 ₹100. PushUp Pro members only.</div>
+    <ol id="fl"><li class="mut">Loading…</li></ol>
+    <div class="mut" style="margin-top:6px">Fake or edited reps mean disqualification. Prizes are paid by the organiser after checking the winners.</div>
+  </div>
+  <h1 style="font-size:1.1rem">Trophy ranking</h1>
+  <div class="card"><ol id="gl"><li class="mut">Loading…</li></ol><div class="mut" style="margin-top:6px">Win duels to climb. Lose and you drop trophies.</div></div>
+</div>
+
+<nav id="nav" style="display:none">
+  <button class="t on" id="th">🏠<br>Home</button>
+  <button class="t" id="td">⚔️<br>1v1</button>
+  <button class="rec" id="recbtn" aria-label="Start recording pushups"><span>🔥</span></button>
+  <button class="t" id="tgl">🏆<br>Global</button>
+  <button class="t" id="tp">👤<br>Profile</button>
+</nav>
+
+<div class="full" id="duel" style="display:none"><div class="v on ctr" style="padding-top:60px">
+  <div class="ico" id="dico">⚔️</div><h1 id="dt"></h1><div class="mut" id="dsb"></div><div class="big" id="dscore" style="margin:20px 0"></div>
+  <button class="sec" id="dclose">Leave</button>
+</div></div>
+
+<!-- Recording -->
+<div class="full" id="rec" style="display:none"><div class="v on">
+  <div class="row"><b>Recording</b><span class="mut" id="rg"></span></div>
+  <div class="vid" style="margin:10px 0"><video id="v" playsinline muted></video></div>
+  <div class="big" id="count">0</div>
+  <div class="msg" id="msg">Get in position…</div>
+  <div class="mut ctr" style="margin:8px 0 14px">Phone on the floor, facing your side. Shallow or bouncy reps are not counted.</div>
+  <button id="stop">Stop</button>
+</div></div>
+
+<!-- Admin (owner only) -->
+<div class="full" id="admin" style="display:none"><div class="v on" style="padding-top:24px">
+  <h1>👥 Members</h1>
+  <div class="mut" id="acount" style="margin-bottom:10px">Loading…</div>
+  <div id="alist"></div>
+  <button class="sec" id="aclose">Close</button>
+</div></div>
+
+<!-- Paywall -->
+<div class="full" id="pay" style="display:none"><div class="v on ctr" style="padding-top:40px">
+  <div class="ico">⭐</div><h1>PushUp Pro</h1>
+  <div class="card" style="text-align:left">
+    <div id="paym" class="bad" style="margin-bottom:8px"></div>
+    ✅ Unlimited pushup recording<br>✅ Form check on every rep<br>✅ Ranks and leaderboard<br>✅ ⚔️ 1v1 duels and trophies<br>✅ 👑 Sunday Grand Finale entry<br>✅ Daily goals and streaks
+    <h1 style="margin-top:14px">₹100 <span class="mut" style="font-size:1rem">/ month</span></h1>
+    <button id="paygo">Subscribe ₹100 / month</button>
+    <div class="mut" style="margin-top:8px">Demo mode: no real payment is taken yet.</div>
+  </div>
+  <button class="sec" id="payx">Close</button>
+</div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+var firebaseConfig={apiKey:"AIzaSyCJqhOz389rJkSw4MJSDj-uDiCeuV9hIR4",authDomain:"pushup-f4a16.firebaseapp.com",projectId:"pushup-f4a16",storageBucket:"pushup-f4a16.firebasestorage.app",messagingSenderId:"187865338590",appId:"1:187865338590:web:1074502980ad342030a84f"};
+var $=function(i){return document.getElementById(i)};
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function jp(s,d){try{return s?JSON.parse(s):d}catch(e){return d}}
+var RANKS=[[0,'🌱','Rookie'],[50,'⚡','Rising'],[150,'🔥','Advanced'],[400,'🛡️','Elite'],[1000,'🦅','Champion'],[2500,'🐉','Titan'],[5000,'👑','Legend']];
+function rankOf(t){var r=0;for(var i=0;i<RANKS.length;i++)if(t>=RANKS[i][0])r=i;return r}
+var DAY=86400000;
+function dkey(t){var d=new Date(t||Date.now());return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+
+var P=jp(ls('pu_profile'),null), days=jp(ls('pu_days'),{});
+var total=parseInt(ls('pu_total')||'0',10)||0, best=parseInt(ls('pu_best')||'0',10)||0, session=0, myId=null, db=null;
+function saveLocal(){ls('pu_profile',JSON.stringify(P));ls('pu_days',JSON.stringify(days));ls('pu_total',String(total));ls('pu_best',String(best))}
+function access(){return P&&(P.subUntil>Date.now()||P.trial+7*DAY>Date.now())}
+function view(id){['auth','onb','cam','app','duelp','globp'].forEach(function(x){$(x).className='v'+(x===id?' on':'')});$('nav').style.display=(id==='app'||id==='duelp'||id==='globp')?'flex':'none'}
+
+/* ---------- Home render ---------- */
+function render(){
+  if(!P)return;
+  var t=days[dkey()]||0,g=P.goal;
+  $('hi').textContent='Hi '+P.name+' 👋';
+  $('tg').textContent=t+' / '+g;$('tbar').style.width=Math.min(100,t/g*100)+'%';
+  $('tmsg').textContent=t>=g?'Goal reached! Great work 🎉':(g-t)+' more pushups to hit today\'s goal';
+  var s=0,c=Date.now();if((days[dkey(c)]||0)<g)c-=DAY;
+  while((days[dkey(c)]||0)>=g){s++;c-=DAY}
+  $('streak').textContent=s;$('best').textContent=best;renderRanks();renderProfile(s);renderFinale();
+  var i=rankOf(total),r=RANKS[i],n=RANKS[i+1];
+  $('rank').textContent=r[1]+' '+r[2];$('total').textContent=total+' total';
+  if(n){$('prog').style.width=Math.min(100,(total-r[0])/(n[0]-r[0])*100)+'%';$('next').textContent=(n[0]-total)+' more to '+n[1]+' '+n[2]}
+  else{$('prog').style.width='100%';$('next').textContent='Max rank reached!'}
+  $('pn').textContent=P.name;$('pd').textContent=P.h+' cm · '+P.w+' kg · goal '+P.goal+'/day';
+  var left;
+  if(P.subUntil>Date.now()){left=Math.ceil((P.subUntil-Date.now())/DAY);$('psub').textContent='⭐ Pro';$('pst').textContent='Active, '+left+' days left.';$('subbtn').textContent='Renew for 30 days'}
+  else if(P.trial+7*DAY>Date.now()){left=Math.ceil((P.trial+7*DAY-Date.now())/DAY);$('psub').textContent='Free trial';$('pst').textContent='Free trial: '+left+' days left.';$('subbtn').textContent='Subscribe ₹100 / month'}
+  else{$('psub').textContent='Expired';$('pst').textContent='Your trial has ended. Subscribe to keep recording.';$('subbtn').textContent='Subscribe ₹100 / month'}
+}
+
+function renderProfile(streak){
+  var i=rankOf(total),r=RANKS[i],n=RANKS[i+1],name=P.name||'?';
+  var h=0;for(var k=0;k<name.length;k++)h=(h*31+name.charCodeAt(k))%360;
+  var pct=n?Math.min(100,(total-r[0])/(n[0]-r[0])*100):100;
+  $('av').style.background='conic-gradient(var(--acc) '+pct+'%,var(--line) 0)';
+  $('avl').textContent=name.charAt(0).toUpperCase();
+  $('avl').style.background='linear-gradient(135deg,hsl('+h+',75%,55%),hsl('+((h+50)%360)+',75%,45%))';
+  $('avr').textContent=r[1];$('ptitle').textContent=r[2];
+  var act=Object.keys(days).filter(function(x){return days[x]>0}).length;
+  var goalDay=Object.keys(days).some(function(x){return days[x]>=P.goal});
+  $('s1').textContent=total;$('s2').textContent=best;$('s3').textContent=streak;$('s4').textContent=act;
+  var B=[['🎯','First rep','Count 1 pushup',total>=1],['✅','Goal getter','Hit a daily goal',goalDay],['🔥','3-day streak','3 goal days in a row',streak>=3],['💪','Week warrior','7-day streak',streak>=7],['💯','100 club','100 total pushups',total>=100],['🚀','Big set','20 in one set',best>=20],['⭐','Pro member','Subscribe to Pro',P.subUntil>0],['🦅','Champion','Reach Champion',i>=4]];
+  var box=$('badges');box.textContent='';
+  B.forEach(function(b){
+    var d=document.createElement('div');d.className='rk'+(b[3]?' done':'');
+    var a=document.createElement('i');a.textContent=b[3]?b[0]:'🔒';
+    var t=document.createElement('b');t.textContent=b[1];
+    var s=document.createElement('small');s.textContent=b[2];
+    d.appendChild(a);d.appendChild(t);d.appendChild(s);box.appendChild(d);
+  });
+}
+function renderRanks(){
+  var box=$('ranks'),cur=rankOf(total);box.textContent='';
+  RANKS.forEach(function(r,i){
+    var d=document.createElement('div');d.className='rk'+(i<cur?' done':'')+(i===cur?' cur':'');
+    var a=document.createElement('i');a.textContent=i>cur?'🔒':r[1];
+    var b=document.createElement('b');b.textContent=r[2];
+    var c=document.createElement('span');c.textContent=r[0]+(i<=cur?'+':' pushups');
+    d.appendChild(a);d.appendChild(b);d.appendChild(c);box.appendChild(d);
+  });
+}
+/* ---------- Leaderboard ---------- */
+function renderLB(rows){
+  var ol=$('lb');ol.textContent='';
+  if(!rows.length){var e=document.createElement('li');e.className='mut';e.textContent='No scores yet. Be the first!';ol.appendChild(e);return}
+  rows.forEach(function(r,i){
+    var li=document.createElement('li');if(r.id===myId)li.className='me';
+    var a=document.createElement('b');a.textContent=i<3?['🥇','🥈','🥉'][i]:(i+1);
+    var b=document.createElement('span');b.className='n';b.textContent=RANKS[rankOf(r.total)][1]+' '+(r.name||'Anonymous');
+    var c=document.createElement('b');c.textContent=r.total;
+    li.appendChild(a);li.appendChild(b);li.appendChild(c);ol.appendChild(li);
+  });
+}
+function localLB(){myId='me';renderLB([{id:'me',name:P?P.name:'You',total:total}]);$('lbnote').textContent='Shared leaderboard is unavailable here, showing only your score.'}
+async function initDb(){
+  try{
+    if(!db||!myId){localLB();return}
+    var timer=setTimeout(localLB,10000);
+    var snap=await db.doc('scores/'+myId).get().catch(function(){return null});
+    if(snap&&snap.exists){var x=snap.data();if((x.total||0)>total){total=x.total;best=Math.max(best,x.best||0);saveLocal();render()}
+      if(typeof x.trophies==='number'){D.t=x.trophies;D.w=x.w||0;D.l=x.l||0;saveD()}}
+    afterDb();pushScore();
+    db.collection('scores').orderBy('total','desc').limit(20).onSnapshot(function(s){
+      clearTimeout(timer);
+      renderLB(s.docs.map(function(d){var x=d.data();return{id:d.id,name:String(x.name||''),total:Number(x.total)||0}}));
+    },function(){clearTimeout(timer);localLB()});
+  }catch(e){localLB()}
+}
+var saving=false;
+async function pushScore(){
+  saveLocal();if(!db||saving||!myId||!P)return;saving=true;
+  try{await db.doc('scores/'+myId).set({name:P.name,total:total,best:best,trophies:D.t,w:D.w,l:D.l,wk:wkKey(),wr:weekReps(),pro:isPro(),updated:Date.now()});$('lbnote').textContent=''}
+  catch(e){$('lbnote').textContent='Could not save to the shared leaderboard (you may need edit access).'}
+  try{await db.doc('members/'+myId).set({name:P.name,h:P.h,w:P.w,goal:P.goal,joined:P.joined||P.trial||Date.now(),subUntil:P.subUntil||0,total:total,best:best,trophies:D.t,last:Date.now()})}catch(e){}
+  saving=false;
+}
+
+/* ---------- Onboarding / profile ---------- */
+$('create').onclick=function(){
+  var n=$('iname').value.trim(),h=+$('ih').value,w=+$('iw').value,g=+$('ig').value;
+  if(!n)return $('oerr').textContent='Please enter your name.';
+  if(!(h>=100&&h<=250))return $('oerr').textContent='Enter a height between 100 and 250 cm.';
+  if(!(w>=20&&w<=300))return $('oerr').textContent='Enter a weight between 20 and 300 kg.';
+  $('oerr').textContent='';
+  var isNew=!P;
+  P={name:n,h:h,w:w,goal:g,trial:isNew?Date.now():P.trial,joined:isNew?Date.now():(P.joined||P.trial),subUntil:isNew?0:P.subUntil};
+  saveLocal();render();pushScore();
+  if(isNew)view('cam');else view('app');
+};
+$('edit').onclick=function(){$('iname').value=P.name;$('ih').value=P.h;$('iw').value=P.w;$('ig').value=String(P.goal);view('onb')};
+function tab(n){
+  if(n==='duel'){view('duelp');renderDuel()}else if(n==='glob')view('globp');
+  else{view('app');$('home').style.display=n==='prof'?'none':'block';$('prof').style.display=n==='prof'?'block':'none'}
+  ['th','td','tgl','tp'].forEach(function(i){$(i).className='t'});
+  $({home:'th',duel:'td',glob:'tgl',prof:'tp'}[n]).className='t on';
+}
+$('th').onclick=function(){tab('home')};$('td').onclick=function(){tab('duel')};$('tgl').onclick=function(){tab('glob')};$('tp').onclick=function(){tab('prof')};
+
+/* ---------- Camera ---------- */
+var stream=null,facing='user';
+function stopCam(){if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}}
+async function startCam(){
+  try{
+    stopCam();
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:640},height:{ideal:480}},audio:false});
+    $('v').srcObject=stream;await $('v').play();return true;
+  }catch(e){return false}
+}
+$('allow').onclick=async function(){
+  if(await startCam()){stopCam();view('app')}
+  else $('gmsg').textContent='Camera is blocked. Tap the lock icon in Chrome\'s address bar, allow Camera, then reload the page.';
+};
+$('skip').onclick=function(){view('app')};
+
+/* ---------- Subscription (demo) ---------- */
+function openPay(m){$('paym').textContent=m||'';$('pay').style.display='block'}
+$('payx').onclick=function(){$('pay').style.display='none'};
+function subscribe(){
+  var base=Math.max(Date.now(),P.subUntil||0);P.subUntil=base+30*DAY;saveLocal();render();renderDuel();$('pay').style.display='none';
+}
+$('paygo').onclick=subscribe;
+$('subbtn').onclick=function(){openPay('')};
+
+/* ---------- Rep detection ---------- */
+var W=64,H=48,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+var cx=cv.getContext('2d',{willReadFrequently:true});
+var running=false,prev=null,pos=0,base=0,raf=0,lastT=0,ph=0,hi=0,lo=0,t0=0,sm=0;
+var MIN_DEPTH=3.0,MIN_MS=900,MAX_MS=8000;
+function say(t,c){var m=$('msg');m.textContent=t;m.className='msg '+(c||'')}
+function loop(ts){
+  if(!running)return;raf=requestAnimationFrame(loop);
+  if(ts-lastT<66)return;lastT=ts;
+  var v=$('v');if(v.readyState<2)return;
+  cx.drawImage(v,0,0,W,H);
+  var d=cx.getImageData(0,0,W,H).data,g=new Float32Array(W*H);
+  for(var i=0;i<W*H;i++)g[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;
+  if(prev){
+    var num=0,den=0;
+    for(var y=1;y<H-1;y++)for(var x=0;x<W;x++){
+      var k=y*W+x,it=g[k]-prev[k];if(it>-10&&it<10)continue;
+      var iy=(g[k+W]-g[k-W])/2;num+=it*iy;den+=iy*iy;
+    }
+    var vy=den>50?-num/den:0;if(vy>2)vy=2;if(vy<-2)vy=-2;
+    pos+=vy;base+=(pos-base)*0.004;sm+=((-(pos-base))-sm)*0.5;track(sm,ts);
+  }
+  prev=g;
+}
+function track(s,now){
+  if(ph===0){if(s>hi)hi=s;if(hi-s>=1.2){ph=1;lo=s;t0=now}}
+  else{
+    if(s<lo)lo=s;var depth=hi-lo;
+    if(depth>=1.5&&s-lo>=0.6*depth){
+      var dur=now-t0;
+      if(depth<MIN_DEPTH*0.5){}
+      else if(depth<MIN_DEPTH)say('❌ Not counted: go lower','bad');
+      else if(dur<MIN_MS)say('❌ Not counted: too fast, slow down','bad');
+      else if(dur>MAX_MS)say('❌ Not counted: too slow','bad');
+      else{
+        session++;total++;if(session>best)best=session;
+        var k=dkey(),before=days[k]||0;days[k]=before+1;
+        var cEl=$('count');cEl.textContent=session;cEl.classList.remove('pop');void cEl.offsetWidth;cEl.classList.add('pop');if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}
+        say(before+1===P.goal?'🎉 Daily goal reached!':'✅ Good rep!','ok');
+        $('rg').textContent='Today '+days[k]+' / '+P.goal;saveLocal();render();if(duel&&duel.live)duelRep();
+        if(session%5===0)pushScore();
+      }
+      ph=0;hi=s;
+    }else if(now-t0>MAX_MS){ph=0;hi=s}
+  }
+}
+async function openRec(){
+  $('rec').style.display='block';session=0;$('count').textContent='0';say('Starting camera…');
+  $('rg').textContent='Today '+(days[dkey()]||0)+' / '+P.goal;
+  if(!(await startCam())){say('Camera blocked. Allow it in Chrome (lock icon > Permissions) and try again.','bad');return}
+  prev=null;pos=0;base=0;ph=0;hi=0;lo=0;sm=0;running=true;say('Get in position and start!');
+  raf=requestAnimationFrame(loop);
+}
+$('recbtn').onclick=function(){
+  if(!access())return openPay('Your free trial has ended.');
+  openRec();
+};
+$('stop').onclick=function(){
+  if(duel&&duel.live){endPlay();return}
+  running=false;cancelAnimationFrame(raf);stopCam();$('rec').style.display='none';
+  render();pushScore();
+};
+
+/* ---------- Sunday Grand Finale ---------- */
+var FIN=[],PRIZE=[1000,500,100];
+function wkStart(){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
+function wkKey(){return dkey(wkStart().getTime())}
+function weekReps(){var s=wkStart(),t=0;for(var i=0;i<7;i++){t+=days[dkey(new Date(s.getFullYear(),s.getMonth(),s.getDate()+i).getTime())]||0}return t}
+function fmt(n){return '\u20b9'+n.toLocaleString('en-IN')}
+function renderFinale(){
+  if(!P)return;
+  var ms=wkStart().getTime()+7*DAY-Date.now(),dd=Math.floor(ms/DAY),hh=Math.floor(ms%DAY/3600000),mm=Math.floor(ms%3600000/60000);
+  $('fcd').textContent=(new Date().getDay()===0?'Finale day! ':'')+'Ends in '+(dd>0?dd+'d ':'')+hh+'h '+mm+'m';
+  var mine=weekReps(),idx=FIN.findIndex(function(r){return r.id===myId}),t;
+  if(!isPro())t='Subscribe to PushUp Pro to enter. You have '+mine+' pushups this week.';
+  else if(mine<1)t='Do your first pushup this week to enter.';
+  else t='This week: '+mine+' pushups'+(idx>=0?' \u00b7 Rank #'+(idx+1)+(idx<3?' \u00b7 prize '+fmt(PRIZE[idx]):''):'');
+  $('fme').textContent=t;
+  var ol=$('fl');ol.textContent='';
+  if(!FIN.length){var e=document.createElement('li');e.className='mut';e.textContent='No entries yet this week. Be the first!';ol.appendChild(e);return}
+  FIN.slice(0,10).forEach(function(r,i){
+    var li=document.createElement('li');if(r.id===myId)li.className='me';
+    var a=document.createElement('b');a.textContent=i<3?['\ud83e\udd47','\ud83e\udd48','\ud83e\udd49'][i]:(i+1);
+    var n=document.createElement('span');n.className='n';n.textContent=r.name;
+    var c=document.createElement('b');c.textContent=(i<3?fmt(PRIZE[i])+' \u00b7 ':'')+r.wr;
+    li.appendChild(a);li.appendChild(n);li.appendChild(c);ol.appendChild(li);
+  });
+}
+$('fgo').onclick=function(){tab('glob')};
+setInterval(renderFinale,60000);
+
+/* ---------- 1v1 duels ---------- */
+var D=jp(ls('pu_duel'),{t:0,w:0,l:0,ap:[]}),duel=null,mref=null,munsub=null,tick=null;
+var WIN=30,LOSS=20,DUR=60;
+function saveD(){ls('pu_duel',JSON.stringify(D))}
+function isPro(){return !!P&&P.subUntil>Date.now()}
+function dmsg(t){$('dmsg').textContent=t}
+function renderDuel(){
+  $('dtro').textContent=D.t;$('dwl').textContent=D.w+' W · '+D.l+' L';
+  var p=isPro();$('dlock').style.display=p?'none':'block';$('dpro').style.display=p?'block':'none';
+}
+function showDuel(ico,t,s,sc){$('duel').style.display='block';$('dico').textContent=ico;$('dt').textContent=t;$('dsb').textContent=s||'';$('dscore').textContent=sc||''}
+$('dsub').onclick=function(){openPay('1v1 duels need PushUp Pro.')};
+$('dclose').onclick=function(){
+  if(tick){clearInterval(tick);tick=null}
+  if(munsub){munsub();munsub=null}
+  if(duel&&duel.me==='h'&&!duel.started&&mref)mref.update({status:'cancel'}).catch(function(){});
+  duel=null;mref=null;$('duel').style.display='none';renderDuel();
+};
+function mkcode(){var c='',a='ABCDEFGHJKLMNPQRSTUVWXYZ';for(var i=0;i<6;i++)c+=a[Math.floor(Math.random()*a.length)];return c}
+function leaveDuel(){$('dclose').onclick()}
+async function openMatches(){
+  var s=await db.collection('matches').where('status','==','open').limit(20).get();
+  return s.docs.map(function(d){var x=d.data();x.id=d.id;return x}).filter(function(x){return x.host!==myId&&Date.now()-(x.t||0)<90000});
+}
+async function findMatch(){
+  if(!db)return dmsg('Duels need the shared service, which is unavailable here.');
+  if(duel)return;
+  dmsg('Searching for an opponent\u2026');$('dclose').textContent='Leave';
+  try{
+    var list=await openMatches();list.sort(function(a,b){return (a.c||0)-(b.c||0)});
+    for(var i=0;i<list.length;i++){if(await joinMatch(list[i].id))return}
+  }catch(e){}
+  hostMatch();
+}
+async function hostMatch(){
+  var c=mkcode(),now=Date.now();mref=db.doc('matches/'+c);
+  try{await mref.set({host:myId,hn:P.name,guest:'',gn:'',status:'open',hr:0,gr:0,hd:false,gd:false,t:now,c:now})}
+  catch(e){mref=null;return dmsg('Could not start matchmaking (you may need edit access).')}
+  var d=duel={code:c,me:'h',live:false,c0:now};watch();
+  showDuel('\ud83d\udd0d','Finding an opponent\u2026','You will be matched automatically as soon as another player searches.');
+  d.hb=setInterval(async function(){
+    if(duel!==d||d.started){clearInterval(d.hb);return}
+    if(d.busy)return;d.busy=true;
+    try{
+      if(Date.now()-d.c0>120000){clearInterval(d.hb);leaveDuel();dmsg('No opponent found right now. Try again in a moment.');return}
+      mref.update({t:Date.now()}).catch(function(){});
+      var list=await openMatches();
+      var older=list.filter(function(x){return (x.c||0)<d.c0||((x.c||0)===d.c0&&x.id<d.code)}).sort(function(a,b){return (a.c||0)-(b.c||0)});
+      if(older.length&&duel===d&&!d.started){
+        clearInterval(d.hb);
+        try{await mref.update({status:'cancel'})}catch(e){}
+        if(munsub){munsub();munsub=null}duel=null;mref=null;
+        for(var i=0;i<older.length;i++){if(await joinMatch(older[i].id))return}
+        hostMatch();
+      }
+    }catch(e){}
+    d.busy=false;
+  },3000);
+}
+async function joinMatch(c){
+  try{
+    var r=db.doc('matches/'+c),s=await r.get(),m=s.exists?s.data():null;
+    if(!m||m.status!=='open'||m.host===myId)return false;
+    await r.update({guest:myId,gn:P.name,status:'ready'});
+    var s2=await r.get();if(!s2.exists||s2.data().guest!==myId)return false;
+    mref=r;var d=duel={code:c,me:'g',live:false};watch();
+    showDuel('\u2705','Opponent found!','Waiting for the match to start\u2026');
+    setTimeout(function(){if(duel===d&&!d.cd){leaveDuel();dmsg('Opponent left. Tap Find opponent to try again.')}},20000);
+    return true;
+  }catch(e){return false}
+}
+$('dfind').onclick=findMatch;
+function watch(){
+  if(munsub)munsub();
+  munsub=mref.onSnapshot(function(s){
+    if(!s.exists||!duel)return;var m=s.data();duel.m=m;
+    if(duel.me==='g'&&m.guest&&m.guest!==myId&&!duel.cd){leaveDuel();dmsg('Match taken. Tap Find opponent to try again.');return}
+    if(m.status==='ready'&&duel.me==='h'&&!duel.started){duel.started=1;mref.update({status:'live'}).catch(function(){})}
+    if(m.status==='live'&&!duel.cd){duel.started=1;duel.cd=1;countdown(duel.me==='h'?m.gn:m.hn)}
+    if(m.hd&&m.gd&&duel.fin)finish(m);
+  },function(){});
+}
+function countdown(opp){
+  var n=5,d=duel;
+  showDuel('⚔️','vs '+String(opp||'Opponent'),'Get in position. Starting in '+n+'…');
+  var iv=setInterval(function(){
+    if(duel!==d){clearInterval(iv);return}
+    n--;if(n<=0){clearInterval(iv);startPlay()}else showDuel('⚔️','vs '+String(opp||'Opponent'),'Get in position. Starting in '+n+'…');
+  },1000);
+}
+function startPlay(){
+  duel.live=true;duel.end=Date.now()+DUR*1000;
+  openRec().then(function(){
+    if(!duel)return;
+    if(!running){endPlay();return}
+    tick=setInterval(function(){
+      if(!duel){clearInterval(tick);return}
+      var left=Math.max(0,Math.ceil((duel.end-Date.now())/1000)),m=duel.m||{};
+      var opp=duel.me==='h'?m.gr:m.hr,on=duel.me==='h'?(m.gn||'Opp'):(m.hn||'Opp');
+      $('rg').textContent='⏱ '+left+'s · You '+session+' · '+on+' '+(opp||0);
+      if(left<=0)endPlay();
+    },250);
+  });
+}
+function duelRep(){if(mref)mref.update(duel.me==='h'?{hr:session}:{gr:session}).catch(function(){})}
+function endPlay(){
+  if(!duel||!duel.live)return;duel.live=false;duel.fin=true;duel.mine=session;
+  if(tick){clearInterval(tick);tick=null}
+  running=false;cancelAnimationFrame(raf);stopCam();$('rec').style.display='none';
+  mref.update(duel.me==='h'?{hr:session,hd:true}:{gr:session,gd:true}).catch(function(){});
+  showDuel('⏳','Time is up!','You did '+session+'. Waiting for your opponent to finish…');
+  render();pushScore();
+  var d=duel;setTimeout(function(){if(duel===d&&!d.done&&d.m)finish(d.m)},25000);
+}
+function finish(m){
+  if(!duel||duel.done)return;duel.done=true;
+  var me=duel.me,mine=duel.mine,th=me==='h'?m.gr:m.hr,d=0,ico='🤝',t='Draw';
+  if(mine>th){d=WIN;ico='🏆';t='You won!'}else if(mine<th){d=-LOSS;ico='😤';t='You lost'}
+  if(D.ap.indexOf(duel.code)<0){
+    D.ap.push(duel.code);if(D.ap.length>30)D.ap.shift();
+    D.t=Math.max(0,D.t+d);if(d>0)D.w++;else if(d<0)D.l++;
+    saveD();pushScore();renderDuel();
+  }
+  if(me==='h'&&mref)mref.update({status:'done'}).catch(function(){});
+  showDuel(ico,t,(d>0?'+':'')+d+' 🏆 · Total '+D.t,mine+' : '+th);
+  $('dclose').textContent='Close';
+}
+function afterDb(){
+  renderDuel();
+  db.collection('scores').where('wk','==',wkKey()).limit(100).onSnapshot(function(s){
+    FIN=s.docs.map(function(d){var x=d.data();return{id:d.id,name:String(x.name||'Anonymous'),wr:Number(x.wr)||0,pro:x.pro===true}}).filter(function(r){return r.pro&&r.wr>0}).sort(function(a,b){return b.wr-a.wr});
+    renderFinale();
+  },function(){});
+  db.collection('scores').orderBy('trophies','desc').limit(50).onSnapshot(function(s){
+    var ol=$('gl');ol.textContent='';
+    if(s.empty){var e=document.createElement('li');e.className='mut';e.textContent='No duels yet. Win one to get on the board!';ol.appendChild(e);return}
+    s.docs.forEach(function(d,i){
+      var x=d.data(),li=document.createElement('li');if(d.id===myId)li.className='me';
+      var a=document.createElement('b');a.textContent=i<3?['🥇','🥈','🥉'][i]:(i+1);
+      var n=document.createElement('span');n.className='n';n.textContent=RANKS[rankOf(Number(x.total)||0)][1]+' '+String(x.name||'Anonymous');
+      var t=document.createElement('b');t.textContent='🏆 '+(Number(x.trophies)||0);
+      li.appendChild(a);li.appendChild(n);li.appendChild(t);ol.appendChild(li);
+    });
+  },function(){});
+}
+
+/* ---------- Boot ---------- */
+/* ---------- Admin (owner only) ---------- */
+async function initAdmin(){
+  try{
+    var d=db;if(!d)return;
+    await d.collection('members').limit(1).get();
+    $('adminbtn').style.display='block';
+    $('adminbtn').onclick=function(){
+      $('admin').style.display='block';$('acount').textContent='Loading…';
+      d.collection('members').get().then(function(s){
+        var rows=s.docs.map(function(x){return x.data()}).sort(function(a,b){return (b.joined||0)-(a.joined||0)});
+        $('acount').textContent=rows.length+' member'+(rows.length===1?'':'s');
+        var box=$('alist');box.textContent='';
+        rows.forEach(function(m){
+          var c=document.createElement('div');c.className='card';
+          var n=document.createElement('b');n.textContent=String(m.name||'No name');
+          var i=document.createElement('div');i.className='mut';
+          i.textContent=(m.h||'?')+' cm · '+(m.w||'?')+' kg · goal '+(m.goal||'?')+'/day';
+          var t=document.createElement('div');t.className='mut';
+          t.textContent=(Number(m.total)||0)+' pushups · 🏆 '+(Number(m.trophies)||0)+' · '+((m.subUntil||0)>Date.now()?'⭐ Pro':'Free');
+          var j=document.createElement('div');j.className='mut';
+          j.textContent='Joined '+(m.joined?new Date(m.joined).toLocaleDateString():'?')+' · last seen '+(m.last?new Date(m.last).toLocaleString():'?');
+          c.appendChild(n);c.appendChild(i);c.appendChild(t);c.appendChild(j);box.appendChild(c);
+        });
+      }).catch(function(){$('acount').textContent='Could not load members.'});
+    };
+    $('aclose').onclick=function(){$('admin').style.display='none'};
+  }catch(e){}
+}
+var auth=null;
+function friendly(c){
+  var m={'auth/email-already-in-use':'This email already has an account. Tap Log in.','auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with this email. Tap Create new account.','auth/weak-password':'Password must be at least 6 characters.','auth/invalid-email':'That email does not look right.','auth/operation-not-allowed':'Email/Password login is not turned on in Firebase.','auth/network-request-failed':'No internet connection.','auth/unauthorized-domain':'This website is not allowed yet. Add it in Firebase > Authentication > Settings > Authorized domains.'};
+  return m[c]||('Error: '+c);
+}
+function authGo(isNew){
+  var e=$('aemail').value.trim(),p=$('apass').value;
+  if(!e||p.length<6)return $('aerr').textContent='Enter your email and a password of 6+ characters.';
+  $('aerr').textContent='Please wait\u2026';
+  (isNew?auth.createUserWithEmailAndPassword(e,p):auth.signInWithEmailAndPassword(e,p)).catch(function(x){$('aerr').textContent=friendly(x.code)});
+}
+$('alogin').onclick=function(){authGo(false)};
+$('asignup').onclick=function(){authGo(true)};
+$('logout').onclick=function(){auth.signOut().then(function(){['pu_profile','pu_days','pu_total','pu_best','pu_duel'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});location.reload()})};
+try{
+  firebase.initializeApp(firebaseConfig);auth=firebase.auth();
+  auth.onAuthStateChanged(async function(u){
+    if(!u){db=null;myId=null;view('auth');return}
+    db=firebase.firestore();myId=u.uid;$('aerr').textContent='';
+    if(!P){
+      try{var s=await db.doc('members/'+myId).get();
+        if(s.exists){var m=s.data();P={name:m.name,h:m.h,w:m.w,goal:m.goal,trial:m.joined||Date.now(),joined:m.joined||Date.now(),subUntil:m.subUntil||0};
+          total=Math.max(total,m.total||0);best=Math.max(best,m.best||0);saveLocal()}}catch(e){}
+    }
+    if(P){render();view('app')}else view('onb');
+    initDb();initAdmin();
+  });
+}catch(e){view('auth');$('aerr').textContent='Could not start Firebase. Check your internet.'}
+</script>
+</body>
+</html>
