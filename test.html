@@ -137,8 +137,7 @@ input.err{border-color:var(--bad);box-shadow:0 0 0 3px rgba(229,72,77,.25)}
     <select id="ith"><option value="">Auto (follow my phone)</option><option value="light">Light</option><option value="dark">Dark</option></select>
     <label>Vibrate on each good rep</label>
     <select id="ivib"><option value="1">On</option><option value="0">Off</option></select>
-    <button class="sec" id="ipw" type="button">Email me a password reset link</button>
-    <div class="mut" id="oinfo" style="margin:6px 0 10px"></div>
+
     <div class="mut" style="margin:4px 0 10px">By continuing you agree that your name, height, weight and goal are saved in the app's member database, which only the app organiser can see. Your name also shows on leaderboards.</div>
     <div class="bad" id="oerr"></div>
     <button id="create">Continue</button>
@@ -414,7 +413,7 @@ $('create').onclick=function(){
 function fillExtras(){
   var p=P||{};
   $('iav').value=p.av||'';$('imot').value=p.motto||'';$('isty').value=p.sty||'std';$('ianon').value=p.anon?'1':'0';
-  $('ith').value=ls('pu_theme')||'';$('ivib').value=ls('pu_vib')==='0'?'0':'1';$('oinfo').textContent='';
+  $('ith').value=ls('pu_theme')||'';$('ivib').value=ls('pu_vib')==='0'?'0':'1';
 }
 $('edit').onclick=function(){$('iname').value=P.name;$('ih').value=P.h;$('iw').value=P.w;$('ig').value=String(P.goal);fillExtras();view('onb')};
 function tab(n){
@@ -824,16 +823,11 @@ $('alogin').onclick=authGo;
 $('asignup').onclick=function(){setMode(amode==='signup'?'login':'signup')};
 $('aforgot').onclick=function(){
   var e=$('aemail').value.trim();
-  if(!e)return friendly('auth/missing-email');
+  if(!e)return showMsg('bad','\u270d\ufe0f','Email first!','Type your email above, then tap Forgot password.',null,null,['aemail']);
   auth.sendPasswordResetEmail(e).then(function(){showMsg('ok','\ud83d\udcec','Spot incoming!','Reset link sent. Check your email and spam folder.')}).catch(function(x){friendly(x.code)});
 };
 $('showpw').onclick=function(){var h=$('apass').type==='password';$('apass').type=h?'text':'password';$('apass2').type=h?'text':'password';this.textContent=h?'\ud83d\ude48 Hide password':'\ud83d\udc41 Show password'};
 AF.forEach(function(i){$(i).addEventListener('input',function(){this.classList.remove('err')})});
-$('ipw').onclick=function(){
-  var u=auth&&auth.currentUser;
-  if(!u||!u.email){$('oinfo').textContent='Log in first.';return}
-  auth.sendPasswordResetEmail(u.email).then(function(){$('oinfo').textContent='\ud83d\udcec Reset link sent to '+u.email+'. Check spam too.'}).catch(function(x){$('oinfo').textContent='Could not send the link ('+(x.code||'error')+').'});
-};
 $('logout').onclick=function(){auth.signOut().then(function(){['pu_profile','pu_days','pu_total','pu_best','pu_duel'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});location.reload()})};
 try{
   firebase.initializeApp(firebaseConfig);auth=firebase.auth();
