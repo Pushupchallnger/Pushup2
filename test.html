@@ -125,7 +125,20 @@ input.err{border-color:var(--bad);box-shadow:0 0 0 3px rgba(229,72,77,.25)}
     <label>Height (cm)</label><input id="ih" type="number" inputmode="numeric" placeholder="170">
     <label>Weight (kg)</label><input id="iw" type="number" inputmode="numeric" placeholder="65">
     <label>Daily pushup goal</label>
-    <select id="ig"><option>10</option><option>20</option><option selected>30</option><option>50</option><option>100</option></select>
+    <select id="ig"><option>5</option><option>10</option><option>15</option><option>20</option><option selected>30</option><option>40</option><option>50</option><option>75</option><option>100</option><option>150</option><option>200</option></select>
+    <label>Avatar</label>
+    <select id="iav"><option value="">My initial</option><option>&#128170;</option><option>&#129409;</option><option>&#128047;</option><option>&#128293;</option><option>&#9889;</option><option>&#128640;</option><option>&#128058;</option><option>&#129413;</option><option>&#129399;</option></select>
+    <label>Motto (optional)</label><input id="imot" maxlength="40" placeholder="e.g. No days off">
+    <label>Pushup style</label>
+    <select id="isty"><option value="std">Standard (feet on the floor)</option><option value="knee">Knee pushups</option></select>
+    <label>Name on leaderboards and duels</label>
+    <select id="ianon"><option value="0">Show my name</option><option value="1">Hide it (show as Anonymous)</option></select>
+    <label>Theme</label>
+    <select id="ith"><option value="">Auto (follow my phone)</option><option value="light">Light</option><option value="dark">Dark</option></select>
+    <label>Vibrate on each good rep</label>
+    <select id="ivib"><option value="1">On</option><option value="0">Off</option></select>
+    <button class="sec" id="ipw" type="button">Email me a password reset link</button>
+    <div class="mut" id="oinfo" style="margin:6px 0 10px"></div>
     <div class="mut" style="margin:4px 0 10px">By continuing you agree that your name, height, weight and goal are saved in the app's member database, which only the app organiser can see. Your name also shows on leaderboards.</div>
     <div class="bad" id="oerr"></div>
     <button id="create">Continue</button>
@@ -186,6 +199,7 @@ input.err{border-color:var(--bad);box-shadow:0 0 0 3px rgba(229,72,77,.25)}
       <div class="htitle" id="ptitle"></div>
       <span class="pill" id="psub"></span>
       <div class="mut" id="pd" style="margin-top:8px"></div>
+      <div id="pmot" style="margin-top:6px;font-style:italic"></div>
     </div>
     <div class="stats">
       <div class="st"><b id="s1">0</b><span>Total</span></div>
@@ -284,6 +298,9 @@ function jp(s,d){try{return s?JSON.parse(s):d}catch(e){return d}}
 var RANKS=[[0,'🌱','Rookie'],[50,'⚡','Rising'],[150,'🔥','Advanced'],[400,'🛡️','Elite'],[1000,'🦅','Champion'],[2500,'🐉','Titan'],[5000,'👑','Legend']];
 function rankOf(t){var r=0;for(var i=0;i<RANKS.length;i++)if(t>=RANKS[i][0])r=i;return r}
 var DAY=86400000;
+function applyTheme(){var t=ls('pu_theme');if(t)document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme')}
+applyTheme();
+function dn(){return P&&P.anon?'Anonymous':(P?P.name:'')}
 function dkey(t){var d=new Date(t||Date.now());return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 
 var P=jp(ls('pu_profile'),null), days=jp(ls('pu_days'),{});
@@ -306,7 +323,8 @@ function render(){
   $('rank').textContent=r[1]+' '+r[2];$('total').textContent=total+' total';
   if(n){$('prog').style.width=Math.min(100,(total-r[0])/(n[0]-r[0])*100)+'%';$('next').textContent=(n[0]-total)+' more to '+n[1]+' '+n[2]}
   else{$('prog').style.width='100%';$('next').textContent='Max rank reached!'}
-  $('pn').textContent=P.name;$('pd').textContent=P.h+' cm · '+P.w+' kg · goal '+P.goal+'/day';
+  $('pn').textContent=P.name;$('pd').textContent=P.h+' cm · '+P.w+' kg · goal '+P.goal+'/day'+(P.sty==='knee'?' · knee pushups':'');
+  $('pmot').textContent=P.motto?'\u201c'+P.motto+'\u201d':'';
   var left;
   if(P.subUntil>Date.now()){left=Math.ceil((P.subUntil-Date.now())/DAY);$('psub').textContent='⭐ Pro';$('pst').textContent='Active, '+left+' days left.';$('subbtn').textContent='Renew for 30 days'}
   else if(P.trial+7*DAY>Date.now()){left=Math.ceil((P.trial+7*DAY-Date.now())/DAY);$('psub').textContent='Free trial';$('pst').textContent='Free trial: '+left+' days left.';$('subbtn').textContent='Subscribe ₹100 / month'}
@@ -318,7 +336,7 @@ function renderProfile(streak){
   var h=0;for(var k=0;k<name.length;k++)h=(h*31+name.charCodeAt(k))%360;
   var pct=n?Math.min(100,(total-r[0])/(n[0]-r[0])*100):100;
   $('av').style.background='conic-gradient(var(--acc) '+pct+'%,var(--line) 0)';
-  $('avl').textContent=name.charAt(0).toUpperCase();
+  $('avl').textContent=P.av||name.charAt(0).toUpperCase();
   $('avl').style.background='linear-gradient(135deg,hsl('+h+',75%,55%),hsl('+((h+50)%360)+',75%,45%))';
   $('avr').textContent=r[1];$('ptitle').textContent=r[2];
   var act=Object.keys(days).filter(function(x){return days[x]>0}).length;
@@ -374,7 +392,7 @@ async function initDb(){
 var saving=false;
 async function pushScore(){
   saveLocal();if(!db||saving||!myId||!P)return;saving=true;
-  try{await db.doc('scores/'+myId).set({name:P.name,total:total,best:best,trophies:D.t,w:D.w,l:D.l,wk:wkKey(),wr:weekReps(),pro:isPro(),updated:Date.now()});$('lbnote').textContent=''}
+  try{await db.doc('scores/'+myId).set({name:dn(),total:total,best:best,trophies:D.t,w:D.w,l:D.l,wk:wkKey(),wr:weekReps(),pro:isPro(),updated:Date.now()});$('lbnote').textContent=''}
   catch(e){$('lbnote').textContent='Could not save to the shared leaderboard (you may need edit access).'}
   try{await db.doc('members/'+myId).set({name:P.name,h:P.h,w:P.w,goal:P.goal,joined:P.joined||P.trial||Date.now(),subUntil:P.subUntil||0,total:total,best:best,trophies:D.t,last:Date.now()})}catch(e){}
   saving=false;
@@ -388,11 +406,17 @@ $('create').onclick=function(){
   if(!(w>=20&&w<=300))return $('oerr').textContent='Enter a weight between 20 and 300 kg.';
   $('oerr').textContent='';
   var isNew=!P;
-  P={name:n,h:h,w:w,goal:g,trial:isNew?Date.now():P.trial,joined:isNew?Date.now():(P.joined||P.trial),subUntil:isNew?0:P.subUntil};
+  ls('pu_theme',$('ith').value);ls('pu_vib',$('ivib').value);applyTheme();
+  P={name:n,h:h,w:w,goal:g,av:$('iav').value,motto:$('imot').value.trim(),sty:$('isty').value,anon:$('ianon').value==='1',trial:isNew?Date.now():P.trial,joined:isNew?Date.now():(P.joined||P.trial),subUntil:isNew?0:P.subUntil};
   saveLocal();render();pushScore();
   if(isNew)view('cam');else view('app');
 };
-$('edit').onclick=function(){$('iname').value=P.name;$('ih').value=P.h;$('iw').value=P.w;$('ig').value=String(P.goal);view('onb')};
+function fillExtras(){
+  var p=P||{};
+  $('iav').value=p.av||'';$('imot').value=p.motto||'';$('isty').value=p.sty||'std';$('ianon').value=p.anon?'1':'0';
+  $('ith').value=ls('pu_theme')||'';$('ivib').value=ls('pu_vib')==='0'?'0':'1';$('oinfo').textContent='';
+}
+$('edit').onclick=function(){$('iname').value=P.name;$('ih').value=P.h;$('iw').value=P.w;$('ig').value=String(P.goal);fillExtras();view('onb')};
 function tab(n){
   if(n==='duel'){view('duelp');renderDuel()}else if(n==='glob')view('globp');
   else{view('app');$('home').style.display=n==='prof'?'none':'block';$('prof').style.display=n==='prof'?'block':'none'}
@@ -452,10 +476,11 @@ function poseFrame(v,ts){
   var vis=function(i){return L[i].visibility==null?1:L[i].visibility};
   var lv=0,rv=0;SIDES[0].forEach(function(i){lv+=vis(i)});SIDES[1].forEach(function(i){rv+=vis(i)});
   var S=lv>=rv?SIDES[0]:SIDES[1];
-  var mv=Math.min(vis(S[0]),vis(S[1]),vis(S[2]),vis(S[3]),vis(S[5]));
+  var ki=(P&&P.sty==='knee')?4:5;
+  var mv=Math.min(vis(S[0]),vis(S[1]),vis(S[2]),vis(S[3]),vis(S[ki]));
   var Q=S.map(function(i){return{x:L[i].x*W2,y:L[i].y*H2}});
   var nose={x:L[0].x*W2,y:L[0].y*H2};
-  var sh=Q[0],el=Q[1],wr=Q[2],hp=Q[3],kn=Q[4],ak=Q[5];
+  var sh=Q[0],el=Q[1],wr=Q[2],hp=Q[3],kn=Q[4],ak=Q[ki];
   var body=ang(sh,hp,ak),dx=ak.x-sh.x,yl=Math.abs(dx)>1?sh.y+(hp.x-sh.x)*(ak.y-sh.y)/dx:sh.y;
   var low=mv<POSE_VIS,bad=!low&&body<BODY_MIN,why=hp.y>yl?'hips sagging':'hips too high';
   var col=low?'#cbd5e1':(bad?'#e5484d':'#1fa971'),lw=Math.max(5,W2/90);
@@ -463,7 +488,7 @@ function poseFrame(v,ts){
   function line(pts,c){pcx.strokeStyle=c;pcx.beginPath();pts.forEach(function(p,i){if(i)pcx.lineTo(p.x,p.y);else pcx.moveTo(p.x,p.y)});pcx.stroke()}
   line([nose,sh],col);
   pcx.strokeStyle=col;pcx.beginPath();pcx.arc(nose.x,nose.y,Math.max(10,W2/30),0,6.2832);pcx.stroke();
-  line([sh,hp,kn,ak],col);
+  line([sh,hp,kn,Q[5]],col);
   line([sh,el,wr],'#7dd3fc');
   pcx.fillStyle='#fff';[sh,el,wr,hp,kn,ak].forEach(function(p){pcx.beginPath();pcx.arc(p.x,p.y,lw*0.8,0,6.2832);pcx.fill()});
   if(bad){pcx.strokeStyle='#e5484d';pcx.lineWidth=3;pcx.beginPath();pcx.arc(hp.x,hp.y,lw*2.6,0,6.2832);pcx.stroke()}
@@ -512,7 +537,7 @@ function track(s,now){
       else{
         session++;total++;if(session>best)best=session;
         var k=dkey(),before=days[k]||0;days[k]=before+1;
-        var cEl=$('count');cEl.textContent=session;cEl.classList.remove('pop');void cEl.offsetWidth;cEl.classList.add('pop');if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}
+        var cEl=$('count');cEl.textContent=session;cEl.classList.remove('pop');void cEl.offsetWidth;cEl.classList.add('pop');if(ls('pu_vib')!=='0'&&navigator.vibrate)try{navigator.vibrate(40)}catch(e){}
         say(before+1===P.goal?'🎉 Daily goal reached!':'✅ Good rep!','ok');
         $('rg').textContent='Today '+days[k]+' / '+P.goal;saveLocal();render();if(duel&&duel.live)duelRep();
         if(session%5===0)pushScore();
@@ -603,7 +628,7 @@ async function findMatch(){
 }
 async function hostMatch(){
   var c=mkcode(),now=Date.now();mref=db.doc('matches/'+c);
-  try{await mref.set({host:myId,hn:P.name,guest:'',gn:'',status:'open',hr:0,gr:0,hd:false,gd:false,t:now,c:now})}
+  try{await mref.set({host:myId,hn:dn(),guest:'',gn:'',status:'open',hr:0,gr:0,hd:false,gd:false,t:now,c:now})}
   catch(e){mref=null;return dmsg('Could not start matchmaking (you may need edit access).')}
   var d=duel={code:c,me:'h',live:false,c0:now};watch();
   showDuel('\ud83d\udd0d','Finding an opponent\u2026','You will be matched automatically as soon as another player searches.');
@@ -630,7 +655,7 @@ async function joinMatch(c){
   try{
     var r=db.doc('matches/'+c),s=await r.get(),m=s.exists?s.data():null;
     if(!m||m.status!=='open'||m.host===myId)return false;
-    await r.update({guest:myId,gn:P.name,status:'ready'});
+    await r.update({guest:myId,gn:dn(),status:'ready'});
     var s2=await r.get();if(!s2.exists||s2.data().guest!==myId)return false;
     mref=r;var d=duel={code:c,me:'g',live:false};watch();
     showDuel('\u2705','Opponent found!','Waiting for the match to start\u2026');
@@ -804,6 +829,11 @@ $('aforgot').onclick=function(){
 };
 $('showpw').onclick=function(){var h=$('apass').type==='password';$('apass').type=h?'text':'password';$('apass2').type=h?'text':'password';this.textContent=h?'\ud83d\ude48 Hide password':'\ud83d\udc41 Show password'};
 AF.forEach(function(i){$(i).addEventListener('input',function(){this.classList.remove('err')})});
+$('ipw').onclick=function(){
+  var u=auth&&auth.currentUser;
+  if(!u||!u.email){$('oinfo').textContent='Log in first.';return}
+  auth.sendPasswordResetEmail(u.email).then(function(){$('oinfo').textContent='\ud83d\udcec Reset link sent to '+u.email+'. Check spam too.'}).catch(function(x){$('oinfo').textContent='Could not send the link ('+(x.code||'error')+').'});
+};
 $('logout').onclick=function(){auth.signOut().then(function(){['pu_profile','pu_days','pu_total','pu_best','pu_duel'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});location.reload()})};
 try{
   firebase.initializeApp(firebaseConfig);auth=firebase.auth();
