@@ -267,6 +267,8 @@ input.err{border-color:var(--bad);box-shadow:0 0 0 3px rgba(229,72,77,.25)}
 
 <!-- Admin (owner only) -->
 <div class="full" id="admin" style="display:none"><div class="v on" style="padding-top:24px">
+  <h1 style="font-size:1.1rem">💳 Payments to check</h1>
+  <div class="mut" id="apay" style="margin-bottom:14px">No payments waiting.</div>
   <h1>👥 Members</h1>
   <div class="mut" id="acount" style="margin-bottom:10px">Loading…</div>
   <div id="alist"></div>
@@ -280,8 +282,17 @@ input.err{border-color:var(--bad);box-shadow:0 0 0 3px rgba(229,72,77,.25)}
     <div id="paym" class="bad" style="margin-bottom:8px"></div>
     ✅ Unlimited pushup recording<br>✅ Form check on every rep<br>✅ Ranks and leaderboard<br>✅ ⚔️ 1v1 duels and trophies<br>✅ 👑 Sunday Grand Finale entry<br>✅ Daily goals and streaks
     <h1 style="margin-top:14px">₹100 <span class="mut" style="font-size:1rem">/ month</span></h1>
-    <button id="paygo">Subscribe ₹100 / month</button>
-    <div class="mut" style="margin-top:8px">Demo mode: no real payment is taken yet.</div>
+    <div class="bad" id="pnot" style="margin:8px 0"></div>
+    <b>Step 1: Pay ₹100</b>
+    <button id="paygo" style="margin-top:8px">Pay ₹100 with UPI app</button>
+    <div class="mut" style="margin:8px 0 14px">Or pay manually to UPI ID: <b id="upiid"></b> <button class="sec" id="upicopy" type="button" style="width:auto;padding:4px 10px;font-size:.8rem">Copy</button></div>
+    <b>Step 2: Enter your UTR</b>
+    <div class="mut" style="margin:4px 0">After paying, open your UPI app and copy the 12-digit UTR / UPI reference number.</div>
+    <input id="putr" inputmode="numeric" maxlength="14" placeholder="12-digit UTR number">
+    <button id="pusubmit">Submit for approval</button>
+    <div id="pnote" style="margin-top:8px"></div>
+    <div class="mut" id="pstat" style="margin-top:6px"></div>
+    <div class="mut" style="margin-top:8px">Pro starts after the organiser confirms your payment.</div>
   </div>
   <button class="sec" id="payx">Close</button>
 </div></div>
@@ -297,6 +308,8 @@ function jp(s,d){try{return s?JSON.parse(s):d}catch(e){return d}}
 var RANKS=[[0,'🌱','Rookie'],[50,'⚡','Rising'],[150,'🔥','Advanced'],[400,'🛡️','Elite'],[1000,'🦅','Champion'],[2500,'🐉','Titan'],[5000,'👑','Legend']];
 function rankOf(t){var r=0;for(var i=0;i<RANKS.length;i++)if(t>=RANKS[i][0])r=i;return r}
 var DAY=86400000;
+/* ====== SET THESE TWO: your UPI ID and the name shown in the UPI app ====== */
+var UPI_ID='YOUR-UPI-ID@bank',UPI_NAME='Your Name',PRICE=100;
 function applyTheme(){var t=ls('pu_theme');if(t)document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme')}
 applyTheme();
 function dn(){return P&&P.anon?'Anonymous':(P?P.name:'')}
@@ -441,12 +454,39 @@ $('allow').onclick=async function(){
 $('skip').onclick=function(){view('app')};
 
 /* ---------- Subscription (demo) ---------- */
-function openPay(m){$('paym').textContent=m||'';$('pay').style.display='block'}
+function openPay(m){$('paym').textContent=m||'';setupPay();renderPays();$('pay').style.display='block'}
 $('payx').onclick=function(){$('pay').style.display='none'};
-function subscribe(){
-  var base=Math.max(Date.now(),P.subUntil||0);P.subUntil=base+30*DAY;saveLocal();render();renderDuel();$('pay').style.display='none';
+var PAYS=[];
+function payNote(kind,t){var n=$('pnote');n.className=kind==='ok'?'ok':'bad';n.textContent=t}
+function setupPay(){
+  var ready=UPI_ID.indexOf('YOUR-')!==0;
+  $('upiid').textContent=UPI_ID;
+  $('pnot').textContent=ready?'':'Payments are not set up yet. The organiser must add a UPI ID.';
+  $('paygo').disabled=!ready;$('pusubmit').disabled=!ready;$('pnote').textContent='';
 }
-$('paygo').onclick=subscribe;
+function renderPays(){
+  var el=$('pstat');if(!el)return;var p=PAYS[0];
+  if(!p){el.textContent='';return}
+  var u='\u2026'+p.utr.slice(-4);
+  el.textContent=p.status==='pending'?'\u23f3 Payment '+u+' is waiting for the organiser to confirm.':(p.status==='approved'?'\u2705 Payment '+u+' confirmed. Pro is active.':'\u274c Payment '+u+' was rejected. Check the UTR and submit again.');
+}
+$('paygo').onclick=function(){
+  location.href='upi://pay?pa='+encodeURIComponent(UPI_ID)+'&pn='+encodeURIComponent(UPI_NAME)+'&am='+PRICE+'.00&cu=INR&tn='+encodeURIComponent('PushUp Pro');
+};
+$('upicopy').onclick=function(){try{navigator.clipboard.writeText(UPI_ID);this.textContent='Copied'}catch(e){}};
+$('pusubmit').onclick=async function(){
+  var u=($('putr').value||'').replace(/\s/g,'');
+  if(!/^\d{12}$/.test(u))return payNote('bad','Enter the 12-digit UTR / UPI reference number from your payment app.');
+  if(!db||!myId||!P)return payNote('bad','Please log in again.');
+  var b=$('pusubmit');b.disabled=true;
+  try{
+    await db.doc('payments/'+u).set({uid:myId,name:P.name,email:(auth&&auth.currentUser&&auth.currentUser.email)||'',utr:u,amt:PRICE,status:'pending',t:Date.now()});
+    $('putr').value='';payNote('ok','Submitted! Pro starts once the organiser confirms your payment.');
+  }catch(e){
+    payNote('bad',e.code==='permission-denied'?'This UTR could not be saved. It may already be used. Check the number, or contact the organiser.':'Could not submit ('+(e.code||'error')+'). Try again.');
+  }
+  b.disabled=false;
+};
 $('subbtn').onclick=function(){openPay('')};
 
 /* ---------- Stick man (live form check) ---------- */
@@ -720,6 +760,12 @@ function finish(m){
 }
 function afterDb(){
   renderDuel();
+  db.collection('payments').where('uid','==',myId).onSnapshot(function(s){
+    PAYS=s.docs.map(function(d){var x=d.data();return{utr:String(x.utr||d.id),status:String(x.status||''),until:Number(x.until)||0,t:Number(x.t)||0}}).sort(function(a,b){return b.t-a.t});
+    var top=0;PAYS.forEach(function(p){if(p.status==='approved'&&p.until>top)top=p.until});
+    if(P&&top>(P.subUntil||0)){P.subUntil=top;saveLocal();render();renderDuel();pushScore();$('pay').style.display='none'}
+    renderPays();
+  },function(){});
   db.collection('scores').where('wk','==',wkKey()).limit(100).onSnapshot(function(s){
     FIN=s.docs.map(function(d){var x=d.data();return{id:d.id,name:String(x.name||'Anonymous'),wr:Number(x.wr)||0,pro:x.pro===true}}).filter(function(r){return r.pro&&r.wr>0}).sort(function(a,b){return b.wr-a.wr});
     renderFinale();
@@ -739,11 +785,43 @@ function afterDb(){
 
 /* ---------- Boot ---------- */
 /* ---------- Admin (owner only) ---------- */
+var PENDING=[];
+function renderPending(){
+  var box=$('apay');if(!box)return;box.textContent='';
+  var n=PENDING.length;
+  $('adminbtn').textContent='\ud83d\udd10 Admin: members'+(n?' \u00b7 '+n+' payment'+(n>1?'s':'')+' to check':'');
+  if(!n){box.className='mut';box.textContent='No payments waiting.';return}
+  box.className='';
+  PENDING.forEach(function(doc){
+    var x=doc.data(),c=document.createElement('div');c.className='card';
+    var a=document.createElement('b');a.textContent=String(x.name||'No name')+' \u00b7 \u20b9'+(Number(x.amt)||0);
+    var b=document.createElement('div');b.className='mut';b.textContent=String(x.email||'')+' \u00b7 UTR '+String(x.utr||doc.id);
+    var t=document.createElement('div');t.className='mut';t.textContent='Submitted '+(x.t?new Date(Number(x.t)).toLocaleString():'?');
+    var r=document.createElement('div');r.className='row';r.style.marginTop='8px';
+    var ok=document.createElement('button');ok.textContent='Approve +30 days';ok.onclick=function(){payDecide(doc,true)};
+    var no=document.createElement('button');no.className='sec';no.textContent='Reject';no.onclick=function(){payDecide(doc,false)};
+    r.appendChild(ok);r.appendChild(no);
+    c.appendChild(a);c.appendChild(b);c.appendChild(t);c.appendChild(r);box.appendChild(c);
+  });
+}
+async function payDecide(doc,ok){
+  var x=doc.data();$('acount').textContent='Saving\u2026';
+  try{
+    if(ok){
+      var cur=0;try{var ms=await db.doc('members/'+x.uid).get();if(ms.exists)cur=Number(ms.data().subUntil)||0}catch(e){}
+      var until=Math.max(Date.now(),cur)+30*DAY;
+      await db.doc('payments/'+doc.id).update({status:'approved',until:until,decided:Date.now()});
+      try{await db.doc('members/'+x.uid).set({subUntil:until},{merge:true})}catch(e){}
+    }else await db.doc('payments/'+doc.id).update({status:'rejected',decided:Date.now()});
+    $('acount').textContent=ok?'Approved.':'Rejected.';
+  }catch(e){$('acount').textContent='Could not update: '+(e.code||e.message)}
+}
 async function initAdmin(){
   try{
     var d=db;if(!d)return;
     try{await d.collection('members').limit(1).get()}catch(pe){$('pemail').textContent+=' \u00b7 admin check: '+(pe.code||pe.message);return}
     $('adminbtn').style.display='block';
+    d.collection('payments').where('status','==','pending').onSnapshot(function(s){PENDING=s.docs;renderPending()},function(){});
     $('adminbtn').onclick=function(){
       $('admin').style.display='block';$('acount').textContent='Loading…';
       d.collection('members').get().then(function(s){
