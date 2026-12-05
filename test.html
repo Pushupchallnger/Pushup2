@@ -117,6 +117,17 @@ input.err{border-color:var(--bad);box-shadow:0 0 0 3px rgba(229,72,77,.25)}
   </div>
 </div>
 
+<!-- Verify email -->
+<div class="v" id="verify">
+  <div class="ctr"><div class="ico">&#128231;</div><h1>Verify your email</h1><div class="mut">Open the link we emailed to <b id="vemail"></b>, then come back and tap the button below. Check your spam folder too.</div></div>
+  <div class="card">
+    <div class="abanner" id="vmsg" role="alert"></div>
+    <button id="vdone">I have verified my email</button><div style="height:8px"></div>
+    <button class="sec" id="vresend">Resend email</button><div style="height:8px"></div>
+    <button class="sec" id="vout">Use a different email</button>
+  </div>
+</div>
+
 <!-- Create account -->
 <div class="v" id="onb">
   <div class="ctr"><div class="ico">💪</div><h1>Create your account</h1></div>
@@ -318,7 +329,7 @@ var P=jp(ls('pu_profile'),null), days=jp(ls('pu_days'),{});
 var total=parseInt(ls('pu_total')||'0',10)||0, best=parseInt(ls('pu_best')||'0',10)||0, session=0, myId=null, db=null;
 function saveLocal(){ls('pu_profile',JSON.stringify(P));ls('pu_days',JSON.stringify(days));ls('pu_total',String(total));ls('pu_best',String(best))}
 function access(){return P&&(P.subUntil>Date.now()||P.trial+7*DAY>Date.now())}
-function view(id){['auth','onb','cam','app','duelp','globp'].forEach(function(x){$(x).className='v'+(x===id?' on':'')});$('nav').style.display=(id==='app'||id==='duelp'||id==='globp')?'flex':'none'}
+function view(id){['auth','verify','onb','cam','app','duelp','globp'].forEach(function(x){$(x).className='v'+(x===id?' on':'')});$('nav').style.display=(id==='app'||id==='duelp'||id==='globp')?'flex':'none'}
 
 /* ---------- Home render ---------- */
 function render(){
@@ -894,7 +905,7 @@ function authGo(){
   if(p.length<6)return friendly('auth/weak-password');
   if(isNew&&p!==$('apass2').value)return showMsg('bad','\ud83e\ude9e',"Passwords don't match",'Type the same password in both boxes.',null,null,['apass2']);
   showMsg('info','\ud83d\udd25','Warming up\u2026','Checking your details.');
-  (isNew?auth.createUserWithEmailAndPassword(e,p):auth.signInWithEmailAndPassword(e,p)).catch(function(x){friendly(x.code)});
+  (isNew?auth.createUserWithEmailAndPassword(e,p).then(function(c){return c.user.sendEmailVerification().catch(function(){})}):auth.signInWithEmailAndPassword(e,p)).catch(function(x){friendly(x.code)});
 }
 $('alogin').onclick=authGo;
 $('asignup').onclick=function(){setMode(amode==='signup'?'login':'signup')};
@@ -906,10 +917,26 @@ $('aforgot').onclick=function(){
 $('showpw').onclick=function(){var h=$('apass').type==='password';$('apass').type=h?'text':'password';$('apass2').type=h?'text':'password';this.textContent=h?'\ud83d\ude48 Hide password':'\ud83d\udc41 Show password'};
 AF.forEach(function(i){$(i).addEventListener('input',function(){this.classList.remove('err')})});
 $('logout').onclick=function(){auth.signOut().then(function(){['pu_profile','pu_days','pu_total','pu_best','pu_duel'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});location.reload()})};
+function vnote(kind,text){var b=$('vmsg');b.className='abanner show '+kind;b.textContent=text}
+$('vdone').onclick=function(){
+  var u=auth&&auth.currentUser;if(!u)return;
+  vnote('info','Checking\u2026');
+  u.reload().then(function(){return auth.currentUser.getIdToken(true)}).then(function(){
+    if(auth.currentUser.emailVerified)location.reload();
+    else vnote('bad','Not verified yet. Open the link in your email first, then tap this button again.');
+  }).catch(function(){vnote('bad','Could not check. Check your internet and try again.')});
+};
+$('vresend').onclick=function(){
+  var u=auth&&auth.currentUser;if(!u)return;
+  u.sendEmailVerification().then(function(){vnote('ok','Email sent again. Check your inbox and spam folder.')}).catch(function(x){
+    vnote('bad',x.code==='auth/too-many-requests'?'Too many emails sent. Wait a few minutes, then try again.':'Could not send the email. Try again later.')});
+};
+$('vout').onclick=function(){auth.signOut().then(function(){location.reload()})};
 try{
   firebase.initializeApp(firebaseConfig);auth=firebase.auth();
   auth.onAuthStateChanged(async function(u){
     if(!u){db=null;myId=null;view('auth');return}
+    if(!u.emailVerified){db=null;myId=null;$('vemail').textContent=u.email||'';view('verify');return}
     db=firebase.firestore();myId=u.uid;clearMsg();$('pemail').textContent='Signed in as '+(u.email||'');
     if(!P){
       try{var s=await db.doc('members/'+myId).get();
