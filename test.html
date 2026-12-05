@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PushUp Pro</title>
+<meta name="theme-color" content="#ff5a3c">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 :root{--bg:#f4f6fb;--card:#fff;--fg:#1c2433;--mut:#6b7587;--acc:#ff5a3c;--ok:#1fa971;--bad:#e5484d;--line:#e3e7ef;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
@@ -114,6 +119,9 @@ input.err{border-color:var(--bad);box-shadow:0 0 0 3px rgba(229,72,77,.25)}
     <button id="alogin">Log in</button><div style="height:8px"></div>
     <button class="sec" id="asignup">Create new account</button><div style="height:8px"></div>
     <button class="sec" id="aforgot">Forgot password?</button>
+    <div style="height:8px"></div>
+    <button class="sec" id="ainstall" style="display:none">&#128242; Install app on your phone</button>
+    <div class="mut" id="ahint" style="margin-top:6px"></div>
   </div>
 </div>
 
@@ -223,6 +231,8 @@ input.err{border-color:var(--bad);box-shadow:0 0 0 3px rgba(229,72,77,.25)}
     </div>
     <button class="sec" id="edit" style="margin-bottom:12px">Edit profile</button>
     <div class="mut" id="pemail" style="margin-bottom:8px"></div>
+    <button class="sec" id="pinstall" style="margin-bottom:12px;display:none">&#128242; Install app on your phone</button>
+    <div class="mut" id="phint" style="margin-bottom:8px"></div>
     <button class="sec" id="logout" style="margin-bottom:12px">Log out</button>
     <button class="sec" id="adminbtn" style="margin-bottom:12px;display:none">🔐 Admin: members</button>
     <div class="card">
@@ -917,6 +927,19 @@ $('aforgot').onclick=function(){
 $('showpw').onclick=function(){var h=$('apass').type==='password';$('apass').type=h?'text':'password';$('apass2').type=h?'text':'password';this.textContent=h?'\ud83d\ude48 Hide password':'\ud83d\udc41 Show password'};
 AF.forEach(function(i){$(i).addEventListener('input',function(){this.classList.remove('err')})});
 $('logout').onclick=function(){auth.signOut().then(function(){['pu_profile','pu_days','pu_total','pu_best','pu_duel'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});location.reload()})};
+var DIP=null;
+function isInstalled(){return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
+function showInstall(){var on=!isInstalled();['ainstall','pinstall'].forEach(function(i){$(i).style.display=on?'block':'none'});if(!on){$('ahint').textContent='';$('phint').textContent=''}}
+function doInstall(hid){
+  var h=$(hid);
+  if(DIP){DIP.prompt();DIP.userChoice.then(function(c){h.textContent=c&&c.outcome==='accepted'?'Installing\u2026 look for PushUp Pro on your home screen.':''}).catch(function(){});DIP=null}
+  else h.textContent='Tap the \u22ee menu at the top right of Chrome, then tap Add to Home screen (or Install app).';
+}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();DIP=e;showInstall()});
+window.addEventListener('appinstalled',function(){DIP=null;showInstall()});
+$('ainstall').onclick=function(){doInstall('ahint')};
+$('pinstall').onclick=function(){doInstall('phint')};
+showInstall();
 function vnote(kind,text){var b=$('vmsg');b.className='abanner show '+kind;b.textContent=text}
 $('vdone').onclick=function(){
   var u=auth&&auth.currentUser;if(!u)return;
@@ -948,5 +971,6 @@ try{
   });
 }catch(e){view('auth');showMsg('bad','\ud83d\udce1','Could not start','Check your internet and reload the page.')}
 </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </body>
 </html>
