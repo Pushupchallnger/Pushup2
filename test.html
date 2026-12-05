@@ -283,9 +283,9 @@ input.err{border-color:var(--bad);box-shadow:0 0 0 3px rgba(229,72,77,.25)}
     ✅ Unlimited pushup recording<br>✅ Form check on every rep<br>✅ Ranks and leaderboard<br>✅ ⚔️ 1v1 duels and trophies<br>✅ 👑 Sunday Grand Finale entry<br>✅ Daily goals and streaks
     <h1 style="margin-top:14px">₹100 <span class="mut" style="font-size:1rem">/ month</span></h1>
     <div class="bad" id="pnot" style="margin:8px 0"></div>
-    <b>Step 1: Pay ₹100</b>
-    <button id="paygo" style="margin-top:8px">Pay ₹100 with UPI app</button>
-    <div class="mut" style="margin:8px 0 14px">Or pay manually to UPI ID: <b id="upiid"></b> <button class="sec" id="upicopy" type="button" style="width:auto;padding:4px 10px;font-size:.8rem">Copy</button></div>
+    <b>Step 1: Scan and pay ₹100</b>
+    <div style="text-align:center;margin:10px 0 6px"><img id="qrimg" src="qr.png" alt="Payment QR code" style="width:100%;max-width:260px;border-radius:12px;background:#fff;padding:8px"></div>
+    <div class="mut" style="margin:0 0 14px">Scan this QR with any UPI app (GPay, PhonePe, Paytm and others). Paying from this phone? <a id="qrsave" href="qr.png" download="PushUp-Pro-QR.png" style="color:var(--acc);font-weight:600">Save the QR image</a>, then open your UPI app and choose Scan from gallery.</div>
     <b>Step 2: Enter your UTR</b>
     <div class="mut" style="margin:4px 0">After paying, open your UPI app and copy the 12-digit UTR / UPI reference number.</div>
     <input id="putr" inputmode="numeric" maxlength="14" placeholder="12-digit UTR number">
@@ -308,8 +308,7 @@ function jp(s,d){try{return s?JSON.parse(s):d}catch(e){return d}}
 var RANKS=[[0,'🌱','Rookie'],[50,'⚡','Rising'],[150,'🔥','Advanced'],[400,'🛡️','Elite'],[1000,'🦅','Champion'],[2500,'🐉','Titan'],[5000,'👑','Legend']];
 function rankOf(t){var r=0;for(var i=0;i<RANKS.length;i++)if(t>=RANKS[i][0])r=i;return r}
 var DAY=86400000;
-/* ====== SET THESE TWO: your UPI ID and the name shown in the UPI app ====== */
-var UPI_ID='YOUR-UPI-ID@bank',UPI_NAME='Your Name',PRICE=100;
+var PRICE=100; /* price in rupees (your QR code should be for this amount or any amount) */
 function applyTheme(){var t=ls('pu_theme');if(t)document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme')}
 applyTheme();
 function dn(){return P&&P.anon?'Anonymous':(P?P.name:'')}
@@ -458,11 +457,15 @@ function openPay(m){$('paym').textContent=m||'';setupPay();renderPays();$('pay')
 $('payx').onclick=function(){$('pay').style.display='none'};
 var PAYS=[];
 function payNote(kind,t){var n=$('pnote');n.className=kind==='ok'?'ok':'bad';n.textContent=t}
+function qrState(ok){
+  $('qrimg').style.display=ok?'':'none';$('qrsave').style.display=ok?'':'none';
+  $('pnot').textContent=ok?'':'Payments are not set up yet. The organiser must add the QR image (qr.png).';
+  $('pusubmit').disabled=!ok;
+}
 function setupPay(){
-  var ready=UPI_ID.indexOf('YOUR-')!==0;
-  $('upiid').textContent=UPI_ID;
-  $('pnot').textContent=ready?'':'Payments are not set up yet. The organiser must add a UPI ID.';
-  $('paygo').disabled=!ready;$('pusubmit').disabled=!ready;$('pnote').textContent='';
+  var im=$('qrimg');$('pnote').textContent='';
+  im.onload=function(){qrState(true)};im.onerror=function(){qrState(false)};
+  if(im.complete)qrState(im.naturalWidth>0);
 }
 function renderPays(){
   var el=$('pstat');if(!el)return;var p=PAYS[0];
@@ -470,10 +473,6 @@ function renderPays(){
   var u='\u2026'+p.utr.slice(-4);
   el.textContent=p.status==='pending'?'\u23f3 Payment '+u+' is waiting for the organiser to confirm.':(p.status==='approved'?'\u2705 Payment '+u+' confirmed. Pro is active.':'\u274c Payment '+u+' was rejected. Check the UTR and submit again.');
 }
-$('paygo').onclick=function(){
-  location.href='upi://pay?pa='+encodeURIComponent(UPI_ID)+'&pn='+encodeURIComponent(UPI_NAME)+'&am='+PRICE+'.00&cu=INR&tn='+encodeURIComponent('PushUp Pro');
-};
-$('upicopy').onclick=function(){try{navigator.clipboard.writeText(UPI_ID);this.textContent='Copied'}catch(e){}};
 $('pusubmit').onclick=async function(){
   var u=($('putr').value||'').replace(/\s/g,'');
   if(!/^\d{12}$/.test(u))return payNote('bad','Enter the 12-digit UTR / UPI reference number from your payment app.');
