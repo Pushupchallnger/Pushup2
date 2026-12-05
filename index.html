@@ -78,6 +78,26 @@ nav .rec span{display:inline-block;animation:flame 1.4s ease-in-out infinite}
 .st b{display:block;font-size:1.3rem}.st span{font-size:.7rem;color:var(--mut)}
 .rk small{display:block;font-size:.62rem;color:var(--mut);line-height:1.2}
 nav .t{width:58px;font-size:.72rem;padding:6px 2px}
+.vid{position:relative}
+.vid canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.formtag{position:absolute;left:8px;right:8px;top:8px;text-align:center;padding:6px 10px;border-radius:10px;font-weight:700;font-size:.9rem;background:rgba(0,0,0,.55);color:#fff}
+.formtag.ok{background:rgba(31,169,113,.88)}
+.formtag.bad{background:rgba(229,72,77,.92)}
+.abanner{display:none;border-radius:14px;padding:12px 14px;margin:8px 0;border:1px solid var(--line);background:var(--bg)}
+.abanner.show{display:flex;gap:10px;align-items:flex-start;animation:slideUp .35s cubic-bezier(.2,.8,.2,1) both}
+.abanner .bi{font-size:1.7rem;line-height:1;display:inline-block}
+.abanner b{display:block}
+.abanner span{font-size:.88rem;color:var(--mut)}
+.abanner button{width:auto;padding:8px 14px;margin-top:8px;font-size:.85rem}
+.abanner.bad{background:rgba(229,72,77,.1);border-color:rgba(229,72,77,.45)}
+.abanner.ok{background:rgba(31,169,113,.1);border-color:rgba(31,169,113,.45)}
+.abanner.info{background:rgba(255,90,60,.08);border-color:rgba(255,90,60,.3)}
+.abanner.bad .bi{animation:wobble .6s ease}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+@keyframes wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-18deg) scale(1.2)}75%{transform:rotate(14deg) scale(1.2)}}
+input.shake{animation:shake .45s ease}
+input.err{border-color:var(--bad);box-shadow:0 0 0 3px rgba(229,72,77,.25)}
+.showpw{background:none;color:var(--mut);width:auto;padding:0;margin:-4px 0 10px;font-size:.8rem;font-weight:500}
 </style>
 </head>
 <body>
@@ -88,11 +108,23 @@ nav .t{width:58px;font-size:.72rem;padding:6px 2px}
   <div class="card">
     <label>Email</label><input id="aemail" type="email" autocomplete="email" placeholder="you@gmail.com">
     <label>Password</label><input id="apass" type="password" autocomplete="current-password" placeholder="At least 6 characters">
+    <button class="showpw" id="showpw" type="button">&#128065; Show password</button>
     <div id="cpwrap" style="display:none"><label>Confirm password</label><input id="apass2" type="password" autocomplete="new-password" placeholder="Type the password again"></div>
-    <div class="bad" id="aerr" style="margin:6px 0"></div><div class="ok" id="aok" style="margin:6px 0"></div>
+    <div class="abanner" id="aerr" role="alert" aria-live="polite"></div>
     <button id="alogin">Log in</button><div style="height:8px"></div>
     <button class="sec" id="asignup">Create new account</button><div style="height:8px"></div>
     <button class="sec" id="aforgot">Forgot password?</button>
+  </div>
+</div>
+
+<!-- Verify email -->
+<div class="v" id="verify">
+  <div class="ctr"><div class="ico">&#128231;</div><h1>Verify your email</h1><div class="mut">Open the link we emailed to <b id="vemail"></b>, then come back and tap the button below. Check your spam folder too.</div></div>
+  <div class="card">
+    <div class="abanner" id="vmsg" role="alert"></div>
+    <button id="vdone">I have verified my email</button><div style="height:8px"></div>
+    <button class="sec" id="vresend">Resend email</button><div style="height:8px"></div>
+    <button class="sec" id="vout">Use a different email</button>
   </div>
 </div>
 
@@ -104,7 +136,19 @@ nav .t{width:58px;font-size:.72rem;padding:6px 2px}
     <label>Height (cm)</label><input id="ih" type="number" inputmode="numeric" placeholder="170">
     <label>Weight (kg)</label><input id="iw" type="number" inputmode="numeric" placeholder="65">
     <label>Daily pushup goal</label>
-    <select id="ig"><option>10</option><option>20</option><option selected>30</option><option>50</option><option>100</option></select>
+    <select id="ig"><option>5</option><option>10</option><option>15</option><option>20</option><option selected>30</option><option>40</option><option>50</option><option>75</option><option>100</option><option>150</option><option>200</option></select>
+    <label>Avatar</label>
+    <select id="iav"><option value="">My initial</option><option>&#128170;</option><option>&#129409;</option><option>&#128047;</option><option>&#128293;</option><option>&#9889;</option><option>&#128640;</option><option>&#128058;</option><option>&#129413;</option><option>&#129399;</option></select>
+    <label>Motto (optional)</label><input id="imot" maxlength="40" placeholder="e.g. No days off">
+    <label>Pushup style</label>
+    <select id="isty"><option value="std">Standard (feet on the floor)</option><option value="knee">Knee pushups</option></select>
+    <label>Name on leaderboards and duels</label>
+    <select id="ianon"><option value="0">Show my name</option><option value="1">Hide it (show as Anonymous)</option></select>
+    <label>Theme</label>
+    <select id="ith"><option value="">Auto (follow my phone)</option><option value="light">Light</option><option value="dark">Dark</option></select>
+    <label>Vibrate on each good rep</label>
+    <select id="ivib"><option value="1">On</option><option value="0">Off</option></select>
+
     <div class="mut" style="margin:4px 0 10px">By continuing you agree that your name, height, weight and goal are saved in the app's member database, which only the app organiser can see. Your name also shows on leaderboards.</div>
     <div class="bad" id="oerr"></div>
     <button id="create">Continue</button>
@@ -165,6 +209,7 @@ nav .t{width:58px;font-size:.72rem;padding:6px 2px}
       <div class="htitle" id="ptitle"></div>
       <span class="pill" id="psub"></span>
       <div class="mut" id="pd" style="margin-top:8px"></div>
+      <div id="pmot" style="margin-top:6px;font-style:italic"></div>
     </div>
     <div class="stats">
       <div class="st"><b id="s1">0</b><span>Total</span></div>
@@ -224,15 +269,17 @@ nav .t{width:58px;font-size:.72rem;padding:6px 2px}
 <!-- Recording -->
 <div class="full" id="rec" style="display:none"><div class="v on">
   <div class="row"><b>Recording</b><span class="mut" id="rg"></span></div>
-  <div class="vid" style="margin:10px 0"><video id="v" playsinline muted></video></div>
+  <div class="vid" style="margin:10px 0"><video id="v" playsinline muted></video><canvas id="pose"></canvas><div class="formtag" id="formtag"></div></div>
   <div class="big" id="count">0</div>
   <div class="msg" id="msg">Get in position…</div>
-  <div class="mut ctr" style="margin:8px 0 14px">Phone on the floor, facing your side. Shallow or bouncy reps are not counted.</div>
+  <div class="mut ctr" style="margin:8px 0 14px">Phone on the floor, facing your side. The stick man turns green when your form is right and red when it is wrong. Shallow, bouncy or sagging reps are not counted.</div>
   <button id="stop">Stop</button>
 </div></div>
 
 <!-- Admin (owner only) -->
 <div class="full" id="admin" style="display:none"><div class="v on" style="padding-top:24px">
+  <h1 style="font-size:1.1rem">💳 Payments to check</h1>
+  <div class="mut" id="apay" style="margin-bottom:14px">No payments waiting.</div>
   <h1>👥 Members</h1>
   <div class="mut" id="acount" style="margin-bottom:10px">Loading…</div>
   <div id="alist"></div>
@@ -246,8 +293,17 @@ nav .t{width:58px;font-size:.72rem;padding:6px 2px}
     <div id="paym" class="bad" style="margin-bottom:8px"></div>
     ✅ Unlimited pushup recording<br>✅ Form check on every rep<br>✅ Ranks and leaderboard<br>✅ ⚔️ 1v1 duels and trophies<br>✅ 👑 Sunday Grand Finale entry<br>✅ Daily goals and streaks
     <h1 style="margin-top:14px">₹100 <span class="mut" style="font-size:1rem">/ month</span></h1>
-    <button id="paygo">Subscribe ₹100 / month</button>
-    <div class="mut" style="margin-top:8px">Demo mode: no real payment is taken yet.</div>
+    <div class="bad" id="pnot" style="margin:8px 0"></div>
+    <b>Step 1: Scan and pay ₹100</b>
+    <div style="text-align:center;margin:10px 0 6px"><img id="qrimg" src="qr.png" alt="Payment QR code" style="width:100%;max-width:260px;border-radius:12px;background:#fff;padding:8px"></div>
+    <div class="mut" style="margin:0 0 14px">Scan this QR with any UPI app (GPay, PhonePe, Paytm and others). Paying from this phone? <a id="qrsave" href="qr.png" download="PushUp-Pro-QR.png" style="color:var(--acc);font-weight:600">Save the QR image</a>, then open your UPI app and choose Scan from gallery.</div>
+    <b>Step 2: Enter your UTR</b>
+    <div class="mut" style="margin:4px 0">After paying, open your UPI app and copy the 12-digit UTR / UPI reference number.</div>
+    <input id="putr" inputmode="numeric" maxlength="14" placeholder="12-digit UTR number">
+    <button id="pusubmit">Submit for approval</button>
+    <div id="pnote" style="margin-top:8px"></div>
+    <div class="mut" id="pstat" style="margin-top:6px"></div>
+    <div class="mut" style="margin-top:8px">Pro starts after the organiser confirms your payment.</div>
   </div>
   <button class="sec" id="payx">Close</button>
 </div></div>
@@ -263,13 +319,17 @@ function jp(s,d){try{return s?JSON.parse(s):d}catch(e){return d}}
 var RANKS=[[0,'🌱','Rookie'],[50,'⚡','Rising'],[150,'🔥','Advanced'],[400,'🛡️','Elite'],[1000,'🦅','Champion'],[2500,'🐉','Titan'],[5000,'👑','Legend']];
 function rankOf(t){var r=0;for(var i=0;i<RANKS.length;i++)if(t>=RANKS[i][0])r=i;return r}
 var DAY=86400000;
+var PRICE=100; /* price in rupees (your QR code should be for this amount or any amount) */
+function applyTheme(){var t=ls('pu_theme');if(t)document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme')}
+applyTheme();
+function dn(){return P&&P.anon?'Anonymous':(P?P.name:'')}
 function dkey(t){var d=new Date(t||Date.now());return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 
 var P=jp(ls('pu_profile'),null), days=jp(ls('pu_days'),{});
 var total=parseInt(ls('pu_total')||'0',10)||0, best=parseInt(ls('pu_best')||'0',10)||0, session=0, myId=null, db=null;
 function saveLocal(){ls('pu_profile',JSON.stringify(P));ls('pu_days',JSON.stringify(days));ls('pu_total',String(total));ls('pu_best',String(best))}
 function access(){return P&&(P.subUntil>Date.now()||P.trial+7*DAY>Date.now())}
-function view(id){['auth','onb','cam','app','duelp','globp'].forEach(function(x){$(x).className='v'+(x===id?' on':'')});$('nav').style.display=(id==='app'||id==='duelp'||id==='globp')?'flex':'none'}
+function view(id){['auth','verify','onb','cam','app','duelp','globp'].forEach(function(x){$(x).className='v'+(x===id?' on':'')});$('nav').style.display=(id==='app'||id==='duelp'||id==='globp')?'flex':'none'}
 
 /* ---------- Home render ---------- */
 function render(){
@@ -285,7 +345,8 @@ function render(){
   $('rank').textContent=r[1]+' '+r[2];$('total').textContent=total+' total';
   if(n){$('prog').style.width=Math.min(100,(total-r[0])/(n[0]-r[0])*100)+'%';$('next').textContent=(n[0]-total)+' more to '+n[1]+' '+n[2]}
   else{$('prog').style.width='100%';$('next').textContent='Max rank reached!'}
-  $('pn').textContent=P.name;$('pd').textContent=P.h+' cm · '+P.w+' kg · goal '+P.goal+'/day';
+  $('pn').textContent=P.name;$('pd').textContent=P.h+' cm · '+P.w+' kg · goal '+P.goal+'/day'+(P.sty==='knee'?' · knee pushups':'');
+  $('pmot').textContent=P.motto?'\u201c'+P.motto+'\u201d':'';
   var left;
   if(P.subUntil>Date.now()){left=Math.ceil((P.subUntil-Date.now())/DAY);$('psub').textContent='⭐ Pro';$('pst').textContent='Active, '+left+' days left.';$('subbtn').textContent='Renew for 30 days'}
   else if(P.trial+7*DAY>Date.now()){left=Math.ceil((P.trial+7*DAY-Date.now())/DAY);$('psub').textContent='Free trial';$('pst').textContent='Free trial: '+left+' days left.';$('subbtn').textContent='Subscribe ₹100 / month'}
@@ -297,7 +358,7 @@ function renderProfile(streak){
   var h=0;for(var k=0;k<name.length;k++)h=(h*31+name.charCodeAt(k))%360;
   var pct=n?Math.min(100,(total-r[0])/(n[0]-r[0])*100):100;
   $('av').style.background='conic-gradient(var(--acc) '+pct+'%,var(--line) 0)';
-  $('avl').textContent=name.charAt(0).toUpperCase();
+  $('avl').textContent=P.av||name.charAt(0).toUpperCase();
   $('avl').style.background='linear-gradient(135deg,hsl('+h+',75%,55%),hsl('+((h+50)%360)+',75%,45%))';
   $('avr').textContent=r[1];$('ptitle').textContent=r[2];
   var act=Object.keys(days).filter(function(x){return days[x]>0}).length;
@@ -353,7 +414,7 @@ async function initDb(){
 var saving=false;
 async function pushScore(){
   saveLocal();if(!db||saving||!myId||!P)return;saving=true;
-  try{await db.doc('scores/'+myId).set({name:P.name,total:total,best:best,trophies:D.t,w:D.w,l:D.l,wk:wkKey(),wr:weekReps(),pro:isPro(),updated:Date.now()});$('lbnote').textContent=''}
+  try{await db.doc('scores/'+myId).set({name:dn(),total:total,best:best,trophies:D.t,w:D.w,l:D.l,wk:wkKey(),wr:weekReps(),pro:isPro(),updated:Date.now()});$('lbnote').textContent=''}
   catch(e){$('lbnote').textContent='Could not save to the shared leaderboard (you may need edit access).'}
   try{await db.doc('members/'+myId).set({name:P.name,h:P.h,w:P.w,goal:P.goal,joined:P.joined||P.trial||Date.now(),subUntil:P.subUntil||0,total:total,best:best,trophies:D.t,last:Date.now()})}catch(e){}
   saving=false;
@@ -367,11 +428,17 @@ $('create').onclick=function(){
   if(!(w>=20&&w<=300))return $('oerr').textContent='Enter a weight between 20 and 300 kg.';
   $('oerr').textContent='';
   var isNew=!P;
-  P={name:n,h:h,w:w,goal:g,trial:isNew?Date.now():P.trial,joined:isNew?Date.now():(P.joined||P.trial),subUntil:isNew?0:P.subUntil};
+  ls('pu_theme',$('ith').value);ls('pu_vib',$('ivib').value);applyTheme();
+  P={name:n,h:h,w:w,goal:g,av:$('iav').value,motto:$('imot').value.trim(),sty:$('isty').value,anon:$('ianon').value==='1',trial:isNew?Date.now():P.trial,joined:isNew?Date.now():(P.joined||P.trial),subUntil:isNew?0:P.subUntil};
   saveLocal();render();pushScore();
   if(isNew)view('cam');else view('app');
 };
-$('edit').onclick=function(){$('iname').value=P.name;$('ih').value=P.h;$('iw').value=P.w;$('ig').value=String(P.goal);view('onb')};
+function fillExtras(){
+  var p=P||{};
+  $('iav').value=p.av||'';$('imot').value=p.motto||'';$('isty').value=p.sty||'std';$('ianon').value=p.anon?'1':'0';
+  $('ith').value=ls('pu_theme')||'';$('ivib').value=ls('pu_vib')==='0'?'0':'1';
+}
+$('edit').onclick=function(){$('iname').value=P.name;$('ih').value=P.h;$('iw').value=P.w;$('ig').value=String(P.goal);fillExtras();view('onb')};
 function tab(n){
   if(n==='duel'){view('duelp');renderDuel()}else if(n==='glob')view('globp');
   else{view('app');$('home').style.display=n==='prof'?'none':'block';$('prof').style.display=n==='prof'?'block':'none'}
@@ -397,13 +464,88 @@ $('allow').onclick=async function(){
 $('skip').onclick=function(){view('app')};
 
 /* ---------- Subscription (demo) ---------- */
-function openPay(m){$('paym').textContent=m||'';$('pay').style.display='block'}
+function openPay(m){$('paym').textContent=m||'';setupPay();renderPays();$('pay').style.display='block'}
 $('payx').onclick=function(){$('pay').style.display='none'};
-function subscribe(){
-  var base=Math.max(Date.now(),P.subUntil||0);P.subUntil=base+30*DAY;saveLocal();render();renderDuel();$('pay').style.display='none';
+var PAYS=[];
+function payNote(kind,t){var n=$('pnote');n.className=kind==='ok'?'ok':'bad';n.textContent=t}
+function qrState(ok){
+  $('qrimg').style.display=ok?'':'none';$('qrsave').style.display=ok?'':'none';
+  $('pnot').textContent=ok?'':'Payments are not set up yet. The organiser must add the QR image (qr.png).';
+  $('pusubmit').disabled=!ok;
 }
-$('paygo').onclick=subscribe;
+function setupPay(){
+  var im=$('qrimg');$('pnote').textContent='';
+  im.onload=function(){qrState(true)};im.onerror=function(){qrState(false)};
+  if(im.complete)qrState(im.naturalWidth>0);
+}
+function renderPays(){
+  var el=$('pstat');if(!el)return;var p=PAYS[0];
+  if(!p){el.textContent='';return}
+  var u='\u2026'+p.utr.slice(-4);
+  el.textContent=p.status==='pending'?'\u23f3 Payment '+u+' is waiting for the organiser to confirm.':(p.status==='approved'?'\u2705 Payment '+u+' confirmed. Pro is active.':'\u274c Payment '+u+' was rejected. Check the UTR and submit again.');
+}
+$('pusubmit').onclick=async function(){
+  var u=($('putr').value||'').replace(/\s/g,'');
+  if(!/^\d{12}$/.test(u))return payNote('bad','Enter the 12-digit UTR / UPI reference number from your payment app.');
+  if(!db||!myId||!P)return payNote('bad','Please log in again.');
+  var b=$('pusubmit');b.disabled=true;
+  try{
+    await db.doc('payments/'+u).set({uid:myId,name:P.name,email:(auth&&auth.currentUser&&auth.currentUser.email)||'',utr:u,amt:PRICE,status:'pending',t:Date.now()});
+    $('putr').value='';payNote('ok','Submitted! Pro starts once the organiser confirms your payment.');
+  }catch(e){
+    payNote('bad',e.code==='permission-denied'?'This UTR could not be saved. It may already be used. Check the number, or contact the organiser.':'Could not submit ('+(e.code||'error')+'). Try again.');
+  }
+  b.disabled=false;
+};
 $('subbtn').onclick=function(){openPay('')};
+
+/* ---------- Stick man (live form check) ---------- */
+var pose=null,poseLoading=false,poseOff=false,pcv=null,pcx=null,fb=0,fg=0,fmsg='';
+var BODY_MIN=155,POSE_VIS=0.5,SIDES=[[11,13,15,23,25,27],[12,14,16,24,26,28]];
+function setForm(c,t){var f=$('formtag');if(!f)return;f.className='formtag '+(c||'');f.textContent=t}
+function ang(a,b,c){var x1=a.x-b.x,y1=a.y-b.y,x2=c.x-b.x,y2=c.y-b.y,d=Math.hypot(x1,y1)*Math.hypot(x2,y2)+1e-9;return Math.acos(Math.max(-1,Math.min(1,(x1*x2+y1*y2)/d)))*180/Math.PI}
+async function loadPose(){
+  if(pose||poseLoading||poseOff)return;poseLoading=true;setForm('','Loading stick man\u2026');
+  try{
+    var m=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14');
+    var fs=await m.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+    var opts=function(d){return{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:d},runningMode:'VIDEO',numPoses:1}};
+    try{pose=await m.PoseLandmarker.createFromOptions(fs,opts('GPU'))}catch(e1){pose=await m.PoseLandmarker.createFromOptions(fs,opts('CPU'))}
+    setForm('','Get your whole body in view');
+  }catch(e){poseOff=true;setForm('','Stick man unavailable (counting still works)')}
+  poseLoading=false;
+}
+function poseFrame(v,ts){
+  if(!pose||!pcx||!v.videoWidth)return;
+  if(pcv.width!==v.videoWidth){pcv.width=v.videoWidth;pcv.height=v.videoHeight}
+  var W2=pcv.width,H2=pcv.height;pcx.clearRect(0,0,W2,H2);
+  var r;try{r=pose.detectForVideo(v,ts)}catch(e){return}
+  var L=r&&r.landmarks&&r.landmarks[0];
+  if(!L){setForm('','Step back so your whole body is visible');return}
+  var vis=function(i){return L[i].visibility==null?1:L[i].visibility};
+  var lv=0,rv=0;SIDES[0].forEach(function(i){lv+=vis(i)});SIDES[1].forEach(function(i){rv+=vis(i)});
+  var S=lv>=rv?SIDES[0]:SIDES[1];
+  var ki=(P&&P.sty==='knee')?4:5;
+  var mv=Math.min(vis(S[0]),vis(S[1]),vis(S[2]),vis(S[3]),vis(S[ki]));
+  var Q=S.map(function(i){return{x:L[i].x*W2,y:L[i].y*H2}});
+  var nose={x:L[0].x*W2,y:L[0].y*H2};
+  var sh=Q[0],el=Q[1],wr=Q[2],hp=Q[3],kn=Q[4],ak=Q[ki];
+  var body=ang(sh,hp,ak),dx=ak.x-sh.x,yl=Math.abs(dx)>1?sh.y+(hp.x-sh.x)*(ak.y-sh.y)/dx:sh.y;
+  var low=mv<POSE_VIS,bad=!low&&body<BODY_MIN,why=hp.y>yl?'hips sagging':'hips too high';
+  var col=low?'#cbd5e1':(bad?'#e5484d':'#1fa971'),lw=Math.max(5,W2/90);
+  pcx.lineCap='round';pcx.lineJoin='round';pcx.lineWidth=lw;
+  function line(pts,c){pcx.strokeStyle=c;pcx.beginPath();pts.forEach(function(p,i){if(i)pcx.lineTo(p.x,p.y);else pcx.moveTo(p.x,p.y)});pcx.stroke()}
+  line([nose,sh],col);
+  pcx.strokeStyle=col;pcx.beginPath();pcx.arc(nose.x,nose.y,Math.max(10,W2/30),0,6.2832);pcx.stroke();
+  line([sh,hp,kn,Q[5]],col);
+  line([sh,el,wr],'#7dd3fc');
+  pcx.fillStyle='#fff';[sh,el,wr,hp,kn,ak].forEach(function(p){pcx.beginPath();pcx.arc(p.x,p.y,lw*0.8,0,6.2832);pcx.fill()});
+  if(bad){pcx.strokeStyle='#e5484d';pcx.lineWidth=3;pcx.beginPath();pcx.arc(hp.x,hp.y,lw*2.6,0,6.2832);pcx.stroke()}
+  if(low)setForm('','Whole body not visible, step back or turn sideways');
+  else if(bad)setForm('bad','\u26a0 Fix your form: '+why);
+  else setForm('ok','\u2705 Good form');
+  if(ph===1&&!low){fg++;if(bad){fb++;fmsg=why}}
+}
 
 /* ---------- Rep detection ---------- */
 var W=64,H=48,cv=document.createElement('canvas');cv.width=W;cv.height=H;
@@ -427,10 +569,11 @@ function loop(ts){
     var vy=den>50?-num/den:0;if(vy>2)vy=2;if(vy<-2)vy=-2;
     pos+=vy;base+=(pos-base)*0.004;sm+=((-(pos-base))-sm)*0.5;track(sm,ts);
   }
+  if(pose)poseFrame(v,ts);
   prev=g;
 }
 function track(s,now){
-  if(ph===0){if(s>hi)hi=s;if(hi-s>=1.2){ph=1;lo=s;t0=now}}
+  if(ph===0){if(s>hi)hi=s;if(hi-s>=1.2){ph=1;lo=s;t0=now;fb=0;fg=0;fmsg=''}}
   else{
     if(s<lo)lo=s;var depth=hi-lo;
     if(depth>=1.5&&s-lo>=0.6*depth){
@@ -439,10 +582,11 @@ function track(s,now){
       else if(depth<MIN_DEPTH)say('❌ Not counted: go lower','bad');
       else if(dur<MIN_MS)say('❌ Not counted: too fast, slow down','bad');
       else if(dur>MAX_MS)say('❌ Not counted: too slow','bad');
+      else if(fg>=4&&fb/fg>0.4)say('❌ Not counted: '+(fmsg||'keep your body straight'),'bad');
       else{
         session++;total++;if(session>best)best=session;
         var k=dkey(),before=days[k]||0;days[k]=before+1;
-        var cEl=$('count');cEl.textContent=session;cEl.classList.remove('pop');void cEl.offsetWidth;cEl.classList.add('pop');if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}
+        var cEl=$('count');cEl.textContent=session;cEl.classList.remove('pop');void cEl.offsetWidth;cEl.classList.add('pop');if(ls('pu_vib')!=='0'&&navigator.vibrate)try{navigator.vibrate(40)}catch(e){}
         say(before+1===P.goal?'🎉 Daily goal reached!':'✅ Good rep!','ok');
         $('rg').textContent='Today '+days[k]+' / '+P.goal;saveLocal();render();if(duel&&duel.live)duelRep();
         if(session%5===0)pushScore();
@@ -455,7 +599,8 @@ async function openRec(){
   $('rec').style.display='block';session=0;$('count').textContent='0';say('Starting camera…');
   $('rg').textContent='Today '+(days[dkey()]||0)+' / '+P.goal;
   if(!(await startCam())){say('Camera blocked. Allow it in Chrome (lock icon > Permissions) and try again.','bad');return}
-  prev=null;pos=0;base=0;ph=0;hi=0;lo=0;sm=0;running=true;say('Get in position and start!');
+  prev=null;pos=0;base=0;ph=0;hi=0;lo=0;sm=0;fb=0;fg=0;fmsg='';running=true;say('Get in position and start!');
+  pcv=$('pose');pcx=pcv.getContext('2d');setForm('',pose?'Get your whole body in view':'Loading stick man\u2026');loadPose();
   raf=requestAnimationFrame(loop);
 }
 $('recbtn').onclick=function(){
@@ -532,7 +677,7 @@ async function findMatch(){
 }
 async function hostMatch(){
   var c=mkcode(),now=Date.now();mref=db.doc('matches/'+c);
-  try{await mref.set({host:myId,hn:P.name,guest:'',gn:'',status:'open',hr:0,gr:0,hd:false,gd:false,t:now,c:now})}
+  try{await mref.set({host:myId,hn:dn(),guest:'',gn:'',status:'open',hr:0,gr:0,hd:false,gd:false,t:now,c:now})}
   catch(e){mref=null;return dmsg('Could not start matchmaking (you may need edit access).')}
   var d=duel={code:c,me:'h',live:false,c0:now};watch();
   showDuel('\ud83d\udd0d','Finding an opponent\u2026','You will be matched automatically as soon as another player searches.');
@@ -559,7 +704,7 @@ async function joinMatch(c){
   try{
     var r=db.doc('matches/'+c),s=await r.get(),m=s.exists?s.data():null;
     if(!m||m.status!=='open'||m.host===myId)return false;
-    await r.update({guest:myId,gn:P.name,status:'ready'});
+    await r.update({guest:myId,gn:dn(),status:'ready'});
     var s2=await r.get();if(!s2.exists||s2.data().guest!==myId)return false;
     mref=r;var d=duel={code:c,me:'g',live:false};watch();
     showDuel('\u2705','Opponent found!','Waiting for the match to start\u2026');
@@ -625,6 +770,12 @@ function finish(m){
 }
 function afterDb(){
   renderDuel();
+  db.collection('payments').where('uid','==',myId).onSnapshot(function(s){
+    PAYS=s.docs.map(function(d){var x=d.data();return{utr:String(x.utr||d.id),status:String(x.status||''),until:Number(x.until)||0,t:Number(x.t)||0}}).sort(function(a,b){return b.t-a.t});
+    var top=0;PAYS.forEach(function(p){if(p.status==='approved'&&p.until>top)top=p.until});
+    if(P&&top>(P.subUntil||0)){P.subUntil=top;saveLocal();render();renderDuel();pushScore();$('pay').style.display='none'}
+    renderPays();
+  },function(){});
   db.collection('scores').where('wk','==',wkKey()).limit(100).onSnapshot(function(s){
     FIN=s.docs.map(function(d){var x=d.data();return{id:d.id,name:String(x.name||'Anonymous'),wr:Number(x.wr)||0,pro:x.pro===true}}).filter(function(r){return r.pro&&r.wr>0}).sort(function(a,b){return b.wr-a.wr});
     renderFinale();
@@ -644,11 +795,43 @@ function afterDb(){
 
 /* ---------- Boot ---------- */
 /* ---------- Admin (owner only) ---------- */
+var PENDING=[];
+function renderPending(){
+  var box=$('apay');if(!box)return;box.textContent='';
+  var n=PENDING.length;
+  $('adminbtn').textContent='\ud83d\udd10 Admin: members'+(n?' \u00b7 '+n+' payment'+(n>1?'s':'')+' to check':'');
+  if(!n){box.className='mut';box.textContent='No payments waiting.';return}
+  box.className='';
+  PENDING.forEach(function(doc){
+    var x=doc.data(),c=document.createElement('div');c.className='card';
+    var a=document.createElement('b');a.textContent=String(x.name||'No name')+' \u00b7 \u20b9'+(Number(x.amt)||0);
+    var b=document.createElement('div');b.className='mut';b.textContent=String(x.email||'')+' \u00b7 UTR '+String(x.utr||doc.id);
+    var t=document.createElement('div');t.className='mut';t.textContent='Submitted '+(x.t?new Date(Number(x.t)).toLocaleString():'?');
+    var r=document.createElement('div');r.className='row';r.style.marginTop='8px';
+    var ok=document.createElement('button');ok.textContent='Approve +30 days';ok.onclick=function(){payDecide(doc,true)};
+    var no=document.createElement('button');no.className='sec';no.textContent='Reject';no.onclick=function(){payDecide(doc,false)};
+    r.appendChild(ok);r.appendChild(no);
+    c.appendChild(a);c.appendChild(b);c.appendChild(t);c.appendChild(r);box.appendChild(c);
+  });
+}
+async function payDecide(doc,ok){
+  var x=doc.data();$('acount').textContent='Saving\u2026';
+  try{
+    if(ok){
+      var cur=0;try{var ms=await db.doc('members/'+x.uid).get();if(ms.exists)cur=Number(ms.data().subUntil)||0}catch(e){}
+      var until=Math.max(Date.now(),cur)+30*DAY;
+      await db.doc('payments/'+doc.id).update({status:'approved',until:until,decided:Date.now()});
+      try{await db.doc('members/'+x.uid).set({subUntil:until},{merge:true})}catch(e){}
+    }else await db.doc('payments/'+doc.id).update({status:'rejected',decided:Date.now()});
+    $('acount').textContent=ok?'Approved.':'Rejected.';
+  }catch(e){$('acount').textContent='Could not update: '+(e.code||e.message)}
+}
 async function initAdmin(){
   try{
     var d=db;if(!d)return;
     try{await d.collection('members').limit(1).get()}catch(pe){$('pemail').textContent+=' \u00b7 admin check: '+(pe.code||pe.message);return}
     $('adminbtn').style.display='block';
+    d.collection('payments').where('status','==','pending').onSnapshot(function(s){PENDING=s.docs;renderPending()},function(){});
     $('adminbtn').onclick=function(){
       $('admin').style.display='block';$('acount').textContent='Loading…';
       d.collection('members').get().then(function(s){
@@ -672,9 +855,41 @@ async function initAdmin(){
   }catch(e){}
 }
 var auth=null;
+var ERRS={
+'auth/email-already-in-use':{i:'\ud83e\udd1d',t:"You're already on the team!",s:'This email already has an account. Log in and keep your streak alive.',a:'Log in instead',go:function(){setMode('login');$('apass').focus()},f:['aemail']},
+'auth/invalid-credential':{i:'\ud83c\udfcb\ufe0f',t:'Missed rep!',s:"That email and password don't match. Shake it off and go again.",f:['apass']},
+'auth/wrong-password':{i:'\ud83c\udfcb\ufe0f',t:'Missed rep!',s:"That password isn't right. Shake it off and go again.",f:['apass']},
+'auth/user-not-found':{i:'\ud83c\udf31',t:'Rookie spotted!',s:'No account with this email yet. Ready to join the squad?',a:'Create my account',go:function(){setMode('signup')},f:['aemail']},
+'auth/weak-password':{i:'\ud83e\uddf1',t:'Needs more muscle!',s:'Use at least 6 characters for your password.',f:['apass']},
+'auth/invalid-email':{i:'\ud83d\udce7',t:'Typo alert!',s:"That email doesn't look right. Check it and try again.",f:['aemail']},
+'auth/missing-email':{i:'\u270d\ufe0f',t:'Email first!',s:'Type your email above, then try again.',f:['aemail']},
+'auth/network-request-failed':{i:'\ud83d\udce1',t:'Lost signal!',s:'No internet connection. Check your network and try again.'},
+'auth/too-many-requests':{i:'\ud83d\ude2e\u200d\ud83d\udca8',t:'Take a breather!',s:'Too many tries. Rest a few minutes, then come back stronger.'},
+'auth/operation-not-allowed':{i:'\ud83d\udd27',t:'Setup needed',s:'Email/Password login is not turned on in Firebase.'},
+'auth/unauthorized-domain':{i:'\ud83d\udd27',t:'Setup needed',s:'This website is not allowed yet. Add it in Firebase > Authentication > Settings > Authorized domains.'}
+};
+var fails=0,AF=['aemail','apass','apass2'];
+function clearMsg(){var b=$('aerr');b.className='abanner';b.textContent='';AF.forEach(function(i){$(i).classList.remove('err','shake')})}
+function showMsg(kind,icon,title,sub,btn,fn,fields){
+  var b=$('aerr');b.textContent='';b.className='abanner show '+kind;
+  var i=document.createElement('div');i.className='bi';i.textContent=icon;
+  var w=document.createElement('div');
+  var t=document.createElement('b');t.textContent=title;w.appendChild(t);
+  if(sub){var sp=document.createElement('span');sp.textContent=sub;w.appendChild(sp)}
+  if(btn&&fn){var br=document.createElement('div'),bt=document.createElement('button');bt.className='sec';bt.type='button';bt.textContent=btn;bt.onclick=fn;br.appendChild(bt);w.appendChild(br)}
+  b.appendChild(i);b.appendChild(w);
+  AF.forEach(function(x){$(x).classList.remove('err','shake')});
+  (fields||[]).forEach(function(x){var el=$(x);void el.offsetWidth;el.classList.add('err','shake');setTimeout(function(){el.classList.remove('shake')},500)});
+  if(navigator.vibrate&&kind==='bad')try{navigator.vibrate([30,40,30])}catch(e){}
+}
 function friendly(c){
-  var m={'auth/email-already-in-use':'This email already has an account. Tap Log in.','auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with this email. Tap Create new account.','auth/weak-password':'Password must be at least 6 characters.','auth/invalid-email':'That email does not look right.','auth/operation-not-allowed':'Email/Password login is not turned on in Firebase.','auth/network-request-failed':'No internet connection.','auth/missing-email':'Type your email first.','auth/too-many-requests':'Too many tries. Wait a few minutes and try again.','auth/unauthorized-domain':'This website is not allowed yet. Add it in Firebase > Authentication > Settings > Authorized domains.'};
-  return m[c]||('Error: '+c);
+  var e=ERRS[c];
+  if(!e)return showMsg('bad','\u26a0\ufe0f','Something went wrong',String(c||'Please try again.'));
+  if(c==='auth/invalid-credential'||c==='auth/wrong-password'){
+    fails++;
+    if(fails>=3)return showMsg('bad','\ud83d\udedf','Rest day for your fingers?',"Tap below and we'll spot you with a reset link.",'Send reset link',function(){$('aforgot').onclick()},e.f);
+  }
+  showMsg('bad',e.i,e.t,e.s,e.a,e.go,e.f);
 }
 var amode='login';
 function setMode(m){
@@ -682,29 +897,47 @@ function setMode(m){
   $('cpwrap').style.display=sg?'block':'none';
   $('alogin').textContent=sg?'Create account':'Log in';
   $('asignup').textContent=sg?'I already have an account':'Create new account';
-  $('aerr').textContent='';$('aok').textContent='';
+  clearMsg();
 }
 function authGo(){
   var e=$('aemail').value.trim(),p=$('apass').value,isNew=amode==='signup';
-  $('aok').textContent='';
-  if(!e||p.length<6)return $('aerr').textContent='Enter your email and a password of 6+ characters.';
-  if(isNew&&p!==$('apass2').value)return $('aerr').textContent='The two passwords do not match.';
-  $('aerr').textContent='Please wait\u2026';
-  (isNew?auth.createUserWithEmailAndPassword(e,p):auth.signInWithEmailAndPassword(e,p)).catch(function(x){$('aerr').textContent=friendly(x.code)});
+  if(!e)return friendly('auth/missing-email');
+  if(p.length<6)return friendly('auth/weak-password');
+  if(isNew&&p!==$('apass2').value)return showMsg('bad','\ud83e\ude9e',"Passwords don't match",'Type the same password in both boxes.',null,null,['apass2']);
+  showMsg('info','\ud83d\udd25','Warming up\u2026','Checking your details.');
+  (isNew?auth.createUserWithEmailAndPassword(e,p).then(function(c){return c.user.sendEmailVerification().catch(function(){})}):auth.signInWithEmailAndPassword(e,p)).catch(function(x){friendly(x.code)});
 }
 $('alogin').onclick=authGo;
 $('asignup').onclick=function(){setMode(amode==='signup'?'login':'signup')};
 $('aforgot').onclick=function(){
-  var e=$('aemail').value.trim();$('aok').textContent='';
-  if(!e)return $('aerr').textContent='Type your email above first, then tap Forgot password.';
-  auth.sendPasswordResetEmail(e).then(function(){$('aerr').textContent='';$('aok').textContent='Reset link sent. Check your email and spam folder.'}).catch(function(x){$('aerr').textContent=friendly(x.code)});
+  var e=$('aemail').value.trim();
+  if(!e)return showMsg('bad','\u270d\ufe0f','Email first!','Type your email above, then tap Forgot password.',null,null,['aemail']);
+  auth.sendPasswordResetEmail(e).then(function(){showMsg('ok','\ud83d\udcec','Spot incoming!','Reset link sent. Check your email and spam folder.')}).catch(function(x){friendly(x.code)});
 };
+$('showpw').onclick=function(){var h=$('apass').type==='password';$('apass').type=h?'text':'password';$('apass2').type=h?'text':'password';this.textContent=h?'\ud83d\ude48 Hide password':'\ud83d\udc41 Show password'};
+AF.forEach(function(i){$(i).addEventListener('input',function(){this.classList.remove('err')})});
 $('logout').onclick=function(){auth.signOut().then(function(){['pu_profile','pu_days','pu_total','pu_best','pu_duel'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});location.reload()})};
+function vnote(kind,text){var b=$('vmsg');b.className='abanner show '+kind;b.textContent=text}
+$('vdone').onclick=function(){
+  var u=auth&&auth.currentUser;if(!u)return;
+  vnote('info','Checking\u2026');
+  u.reload().then(function(){return auth.currentUser.getIdToken(true)}).then(function(){
+    if(auth.currentUser.emailVerified)location.reload();
+    else vnote('bad','Not verified yet. Open the link in your email first, then tap this button again.');
+  }).catch(function(){vnote('bad','Could not check. Check your internet and try again.')});
+};
+$('vresend').onclick=function(){
+  var u=auth&&auth.currentUser;if(!u)return;
+  u.sendEmailVerification().then(function(){vnote('ok','Email sent again. Check your inbox and spam folder.')}).catch(function(x){
+    vnote('bad',x.code==='auth/too-many-requests'?'Too many emails sent. Wait a few minutes, then try again.':'Could not send the email. Try again later.')});
+};
+$('vout').onclick=function(){auth.signOut().then(function(){location.reload()})};
 try{
   firebase.initializeApp(firebaseConfig);auth=firebase.auth();
   auth.onAuthStateChanged(async function(u){
     if(!u){db=null;myId=null;view('auth');return}
-    db=firebase.firestore();myId=u.uid;$('aerr').textContent='';$('pemail').textContent='Signed in as '+(u.email||'');
+    if(!u.emailVerified){db=null;myId=null;$('vemail').textContent=u.email||'';view('verify');return}
+    db=firebase.firestore();myId=u.uid;clearMsg();$('pemail').textContent='Signed in as '+(u.email||'');
     if(!P){
       try{var s=await db.doc('members/'+myId).get();
         if(s.exists){var m=s.data();P={name:m.name,h:m.h,w:m.w,goal:m.goal,trial:m.joined||Date.now(),joined:m.joined||Date.now(),subUntil:m.subUntil||0};
@@ -713,7 +946,7 @@ try{
     if(P){render();view('app')}else view('onb');
     initDb();initAdmin();
   });
-}catch(e){view('auth');$('aerr').textContent='Could not start Firebase. Check your internet.'}
+}catch(e){view('auth');showMsg('bad','\ud83d\udce1','Could not start','Check your internet and reload the page.')}
 </script>
 </body>
 </html>
