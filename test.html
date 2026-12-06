@@ -535,8 +535,8 @@ async function loadPose(){
     var fs=await m.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
     var opts=function(d){return{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:d},runningMode:'VIDEO',numPoses:1}};
     try{pose=await m.PoseLandmarker.createFromOptions(fs,opts('GPU'))}catch(e1){pose=await m.PoseLandmarker.createFromOptions(fs,opts('CPU'))}
-    setForm('','Get your whole body in view');
-  }catch(e){poseOff=true;setForm('','Stick man unavailable (counting still works)')}
+    setForm('','Get your whole body in view');say('Get into push-up position (side view)');
+  }catch(e){poseOff=true;setForm('bad','Body tracking could not load');say('Could not load body tracking. Check your internet and reopen.','bad')}
   poseLoading=false;
 }
 function poseFrame(v,ts){
@@ -545,7 +545,7 @@ function poseFrame(v,ts){
   var W2=pcv.width,H2=pcv.height;pcx.clearRect(0,0,W2,H2);
   var r;try{r=pose.detectForVideo(v,ts)}catch(e){return}
   var L=r&&r.landmarks&&r.landmarks[0];
-  if(!L){setForm('','Step back so your whole body is visible');return}
+  if(!L){setForm('','Step back so your whole body is visible');repLogic(false,0,false,'',ts);return}
   var vis=function(i){return L[i].visibility==null?1:L[i].visibility};
   var lv=0,rv=0;SIDES[0].forEach(function(i){lv+=vis(i)});SIDES[1].forEach(function(i){rv+=vis(i)});
   var S=lv>=rv?SIDES[0]:SIDES[1];
@@ -568,7 +568,13 @@ function poseFrame(v,ts){
   if(low)setForm('','Whole body not visible, step back or turn sideways');
   else if(bad)setForm('bad','\u26a0 Fix your form: '+why);
   else setForm('ok','\u2705 Good form');
-  if(ph===1&&!low){fg++;if(bad){fb++;fmsg=why}}
+  if(pst===2&&!low){fg++;if(bad){fb++;fmsg=why}}
+  if(low){repLogic(false,0,false,'',ts)}
+  else{
+    var ea=ang(sh,el,wr);smE=smE===null?ea:smE*0.5+ea*0.5;
+    var tr=Math.abs(Math.atan2(ak.y-sh.y,ak.x-sh.x)*180/Math.PI),tilt=tr>90?180-tr:tr;
+    repLogic(tilt<=35&&wr.y>sh.y-H2*0.05,smE,bad,why,ts);
+  }
 }
 
 /* ---------- Rep detection ---------- */
@@ -591,10 +597,38 @@ function loop(ts){
       var iy=(g[k+W]-g[k-W])/2;num+=it*iy;den+=iy*iy;
     }
     var vy=den>50?-num/den:0;if(vy>2)vy=2;if(vy<-2)vy=-2;
-    pos+=vy;base+=(pos-base)*0.004;sm+=((-(pos-base))-sm)*0.5;track(sm,ts);
+    pos+=vy;base+=(pos-base)*0.004;sm+=((-(pos-base))-sm)*0.5;
   }
   if(pose)poseFrame(v,ts);
   prev=g;
+}
+function registerRep(){
+        session++;total++;if(session>best)best=session;
+        var k=dkey(),before=days[k]||0;days[k]=before+1;
+        var cEl=$('count');cEl.textContent=session;cEl.classList.remove('pop');void cEl.offsetWidth;cEl.classList.add('pop');if(ls('pu_vib')!=='0'&&navigator.vibrate)try{navigator.vibrate(40)}catch(e){}
+        say(before+1===P.goal?'🎉 Daily goal reached!':'✅ Good rep!','ok');
+        $('rg').textContent='Today '+days[k]+' / '+P.goal;saveLocal();render();if(duel&&duel.live)duelRep();
+        if(session%5===0)pushScore();
+}
+/* ---- Pose-based rep counter: counts ONLY when a body is seen in push-up position ---- */
+var pst=0,pup=0,pmin=180,pt0=0,smE=null;
+var UP_A=155,START_A=140,DEPTH_A=100;
+function repLogic(ok,e,bad,why,ts){
+  if(!ok){if(pst>0||pup>0)say('Get into push-up position (side view)');pst=0;pup=0;return}
+  if(pst===0){
+    if(e>UP_A){pup++;if(pup>=5){pst=1;say('\u2705 Ready. Start your push-ups!')}}else pup=0;
+    return;
+  }
+  if(pst===1){if(e<START_A){pst=2;pmin=e;pt0=ts;fb=0;fg=0;fmsg=''}return}
+  if(e<pmin)pmin=e;
+  if(e>UP_A){
+    var dur=ts-pt0;pst=1;
+    if(pmin>DEPTH_A)say('\u274c Not counted: go lower','bad');
+    else if(dur<MIN_MS)say('\u274c Not counted: too fast, slow down','bad');
+    else if(dur>MAX_MS)say('\u274c Not counted: too slow','bad');
+    else if(fg>=3&&fb/fg>0.4)say('\u274c Not counted: '+(fmsg||'keep your body straight'),'bad');
+    else registerRep();
+  }else if(ts-pt0>MAX_MS){pst=0;pup=0}
 }
 function track(s,now){
   if(ph===0){if(s>hi)hi=s;if(hi-s>=1.2){ph=1;lo=s;t0=now;fb=0;fg=0;fmsg=''}}
@@ -607,14 +641,7 @@ function track(s,now){
       else if(dur<MIN_MS)say('❌ Not counted: too fast, slow down','bad');
       else if(dur>MAX_MS)say('❌ Not counted: too slow','bad');
       else if(fg>=4&&fb/fg>0.4)say('❌ Not counted: '+(fmsg||'keep your body straight'),'bad');
-      else{
-        session++;total++;if(session>best)best=session;
-        var k=dkey(),before=days[k]||0;days[k]=before+1;
-        var cEl=$('count');cEl.textContent=session;cEl.classList.remove('pop');void cEl.offsetWidth;cEl.classList.add('pop');if(ls('pu_vib')!=='0'&&navigator.vibrate)try{navigator.vibrate(40)}catch(e){}
-        say(before+1===P.goal?'🎉 Daily goal reached!':'✅ Good rep!','ok');
-        $('rg').textContent='Today '+days[k]+' / '+P.goal;saveLocal();render();if(duel&&duel.live)duelRep();
-        if(session%5===0)pushScore();
-      }
+      else registerRep();
       ph=0;hi=s;
     }else if(now-t0>MAX_MS){ph=0;hi=s}
   }
@@ -623,7 +650,7 @@ async function openRec(){
   $('rec').style.display='block';session=0;$('count').textContent='0';say('Starting camera…');
   $('rg').textContent='Today '+(days[dkey()]||0)+' / '+P.goal;
   if(!(await startCam())){say('Camera blocked. Allow it in Chrome (lock icon > Permissions) and try again.','bad');return}
-  prev=null;pos=0;base=0;ph=0;hi=0;lo=0;sm=0;fb=0;fg=0;fmsg='';running=true;say('Get in position and start!');
+  prev=null;pos=0;base=0;ph=0;hi=0;lo=0;sm=0;fb=0;fg=0;fmsg='';pst=0;pup=0;smE=null;poseOff=false;running=true;say(pose?'Get into push-up position (side view)':'Loading body tracking\u2026');
   pcv=$('pose');pcx=pcv.getContext('2d');setForm('',pose?'Get your whole body in view':'Loading stick man\u2026');loadPose();
   raf=requestAnimationFrame(loop);
 }
@@ -796,9 +823,11 @@ function afterDb(){
   renderDuel();
   db.collection('payments').where('uid','==',myId).onSnapshot(function(s){
     PAYS=s.docs.map(function(d){var x=d.data();return{utr:String(x.utr||d.id),status:String(x.status||''),until:Number(x.until)||0,t:Number(x.t)||0}}).sort(function(a,b){return b.t-a.t});
-    var top=0;PAYS.forEach(function(p){if(p.status==='approved'&&p.until>top)top=p.until});
-    if(P&&top>(P.subUntil||0)){P.subUntil=top;saveLocal();render();renderDuel();pushScore();$('pay').style.display='none'}
     renderPays();
+  },function(){});
+  db.doc('subs/'+myId).onSnapshot(function(sn){
+    var u=sn.exists?(Number(sn.data().until)||0):0;
+    if(P&&P.subUntil!==u){P.subUntil=u;saveLocal();render();renderDuel();pushScore();if(u>Date.now())$('pay').style.display='none'}
   },function(){});
   db.collection('scores').where('wk','==',wkKey()).limit(100).onSnapshot(function(s){
     FIN=s.docs.map(function(d){var x=d.data();return{id:d.id,name:String(x.name||'Anonymous'),wr:Number(x.wr)||0,pro:x.pro===true}}).filter(function(r){return r.pro&&r.wr>0}).sort(function(a,b){return b.wr-a.wr});
@@ -819,7 +848,7 @@ function afterDb(){
 
 /* ---------- Boot ---------- */
 /* ---------- Admin (owner only) ---------- */
-var PENDING=[];
+var PENDING=[],SUBS={};
 function renderPending(){
   var box=$('apay');if(!box)return;box.textContent='';
   var n=PENDING.length;
@@ -842,10 +871,10 @@ async function payDecide(doc,ok){
   var x=doc.data();$('acount').textContent='Saving\u2026';
   try{
     if(ok){
-      var cur=0;try{var ms=await db.doc('members/'+x.uid).get();if(ms.exists)cur=Number(ms.data().subUntil)||0}catch(e){}
+      var cur=0;try{var ms=await db.doc('subs/'+x.uid).get();if(ms.exists)cur=Number(ms.data().until)||0}catch(e){}
       var until=Math.max(Date.now(),cur)+30*DAY;
+      await db.doc('subs/'+x.uid).set({until:until,updated:Date.now()});
       await db.doc('payments/'+doc.id).update({status:'approved',until:until,decided:Date.now()});
-      try{await db.doc('members/'+x.uid).set({subUntil:until},{merge:true})}catch(e){}
     }else await db.doc('payments/'+doc.id).update({status:'rejected',decided:Date.now()});
     $('acount').textContent=ok?'Approved.':'Rejected.';
   }catch(e){$('acount').textContent='Could not update: '+(e.code||e.message)}
@@ -856,10 +885,11 @@ async function initAdmin(){
     try{await d.collection('members').limit(1).get()}catch(pe){$('pemail').textContent+=' \u00b7 admin check: '+(pe.code||pe.message);return}
     $('adminbtn').style.display='block';
     d.collection('payments').where('status','==','pending').onSnapshot(function(s){PENDING=s.docs;renderPending()},function(){});
+    d.collection('subs').onSnapshot(function(s){SUBS={};s.docs.forEach(function(x){SUBS[x.id]=Number(x.data().until)||0})},function(){});
     $('adminbtn').onclick=function(){
       $('admin').style.display='block';$('acount').textContent='Loading…';
       d.collection('members').get().then(function(s){
-        var rows=s.docs.map(function(x){return x.data()}).sort(function(a,b){return (b.joined||0)-(a.joined||0)});
+        var rows=s.docs.map(function(x){var o=x.data();o._id=x.id;return o}).sort(function(a,b){return (b.joined||0)-(a.joined||0)});
         $('acount').textContent=rows.length+' member'+(rows.length===1?'':'s');
         var box=$('alist');box.textContent='';
         rows.forEach(function(m){
@@ -868,7 +898,7 @@ async function initAdmin(){
           var i=document.createElement('div');i.className='mut';
           i.textContent=(m.h||'?')+' cm · '+(m.w||'?')+' kg · goal '+(m.goal||'?')+'/day';
           var t=document.createElement('div');t.className='mut';
-          t.textContent=(Number(m.total)||0)+' pushups · 🏆 '+(Number(m.trophies)||0)+' · '+((m.subUntil||0)>Date.now()?'⭐ Pro':'Free');
+          t.textContent=(Number(m.total)||0)+' pushups · 🏆 '+(Number(m.trophies)||0)+' · '+((SUBS[m._id]||0)>Date.now()?'⭐ Pro until '+new Date(SUBS[m._id]).toLocaleDateString():'Free');
           var j=document.createElement('div');j.className='mut';
           j.textContent='Joined '+(m.joined?new Date(m.joined).toLocaleDateString():'?')+' · last seen '+(m.last?new Date(m.last).toLocaleString():'?');
           c.appendChild(n);c.appendChild(i);c.appendChild(t);c.appendChild(j);box.appendChild(c);
