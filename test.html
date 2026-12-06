@@ -943,13 +943,13 @@ $('aforgot').onclick=function(){
 $('showpw').onclick=function(){var h=$('apass').type==='password';$('apass').type=h?'text':'password';$('apass2').type=h?'text':'password';this.textContent=h?'\ud83d\ude48 Hide password':'\ud83d\udc41 Show password'};
 AF.forEach(function(i){$(i).addEventListener('input',function(){this.classList.remove('err')})});
 $('logout').onclick=function(){auth.signOut().then(function(){['pu_profile','pu_days','pu_total','pu_best','pu_duel'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});location.reload()})};
-var THEMES=[['#ff5a3c','Fire'],['#2f80ed','Ocean'],['#1fa971','Forest'],['#8b5cf6','Royal'],['#f5a623','Gold']];
-function applyTheme(){
-  var c='#ff5a3c';try{if(isPro())c=localStorage.getItem('pu_theme')||c}catch(e){}
+var ACCENTS=[['#ff5a3c','Fire'],['#2f80ed','Ocean'],['#1fa971','Forest'],['#8b5cf6','Royal'],['#f5a623','Gold']];
+function applyAccent(){
+  var c='#ff5a3c';try{if(isPro())c=localStorage.getItem('pu_accent')||c}catch(e){}
   document.documentElement.style.setProperty('--acc',c);
   var d=$('dots');if(!d)return;d.textContent='';
-  THEMES.forEach(function(t){var b=document.createElement('button');b.style.background=t[0];b.setAttribute('aria-label',t[1]);if(t[0]===c)b.className='on';
-    b.onclick=function(){if(!isPro())return openPay('Themes are a Pro feature.');try{localStorage.setItem('pu_theme',t[0])}catch(e){}applyTheme()};d.appendChild(b)});
+  ACCENTS.forEach(function(t){var b=document.createElement('button');b.style.background=t[0];b.setAttribute('aria-label',t[1]);if(t[0]===c)b.className='on';
+    b.onclick=function(){if(!isPro())return openPay('Themes are a Pro feature.');try{localStorage.setItem('pu_accent',t[0])}catch(e){}applyAccent()};d.appendChild(b)});
 }
 function renderProgress(){
   var box=$('progbody');if(!box||!P)return;box.textContent='';
@@ -969,7 +969,7 @@ function renderProgress(){
   r.textContent='Last 7 days: '+tot+' pushups \u00b7 daily average '+Math.round(tot/7)+' \u00b7 best day ever '+best;
   box.appendChild(w);box.appendChild(r);
 }
-var _render=render;render=function(){_render();applyTheme();renderProgress()};
+var _render=render;render=function(){_render();applyAccent();renderProgress()};
 var DIP=null;
 function isInstalled(){return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
 function showInstall(){var on=!isInstalled();['ainstall','pinstall'].forEach(function(i){$(i).style.display=on?'block':'none'});if(!on){$('ahint').textContent='';$('phint').textContent=''}}
