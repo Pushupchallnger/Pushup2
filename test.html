@@ -103,6 +103,20 @@ nav .t{width:58px;font-size:.72rem;padding:6px 2px}
 input.shake{animation:shake .45s ease}
 input.err{border-color:var(--bad);box-shadow:0 0 0 3px rgba(229,72,77,.25)}
 .showpw{background:none;color:var(--mut);width:auto;padding:0;margin:-4px 0 10px;font-size:.8rem;font-weight:500}
+/* ---- UI refresh ---- */
+body{background:radial-gradient(900px 420px at 85% -10%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 60%),radial-gradient(700px 380px at -10% 25%,color-mix(in srgb,var(--acc) 12%,transparent),transparent 60%),var(--bg);background-attachment:fixed}
+.card{background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:20px;box-shadow:0 8px 28px rgba(0,0,0,.08)}
+h1{background:linear-gradient(90deg,var(--fg),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:color-mix(in srgb,var(--card) 80%,transparent);border-radius:22px 22px 0 0}
+button{box-shadow:0 6px 16px color-mix(in srgb,var(--acc) 35%,transparent)}button.sec,nav .t{box-shadow:none}
+.bar{height:14px;border-radius:10px}.bar i{background:linear-gradient(90deg,var(--acc),#ffb347)}
+.gold{background:linear-gradient(90deg,#ffd76a,#ff9f1c,#ffd76a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700;animation:shine 3s linear infinite}
+@keyframes shine{to{background-position:-200% 0}}
+.pbars{display:flex;gap:8px;align-items:flex-end;height:120px;margin:10px 0 6px}
+.pbars div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:.7rem;color:var(--mut)}
+.pbars i{display:block;min-height:4px;margin:3px 0;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,var(--acc),#ffb347)}
+.pbars .today i{box-shadow:0 0 12px var(--acc)}
+.dots{display:flex;gap:12px;margin:10px 0 2px}.dots button{width:38px;height:38px;border-radius:50%;padding:0;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line)}.dots button.on{box-shadow:0 0 0 3px var(--fg)}
 </style>
 </head>
 <body>
@@ -225,6 +239,8 @@ input.err{border-color:var(--bad);box-shadow:0 0 0 3px rgba(229,72,77,.25)}
       <div class="st"><b id="s3">0</b><span>Streak</span></div>
       <div class="st"><b id="s4">0</b><span>Active days</span></div>
     </div>
+    <div class="card"><b>📊 Progress</b> <span class="pill">PRO</span><div id="progbody"></div></div>
+    <div class="card"><b>🎨 Theme</b> <span class="pill">PRO</span><div class="dots" id="dots"></div></div>
     <div class="card">
       <b>🏅 Achievements</b>
       <div class="ranks" id="badges"></div>
@@ -301,7 +317,7 @@ input.err{border-color:var(--bad);box-shadow:0 0 0 3px rgba(229,72,77,.25)}
   <div class="ico">⭐</div><h1>PushUp Pro</h1>
   <div class="card" style="text-align:left">
     <div id="paym" class="bad" style="margin-bottom:8px"></div>
-    ✅ Unlimited pushup recording<br>✅ Form check on every rep<br>✅ Ranks and leaderboard<br>✅ ⚔️ 1v1 duels and trophies<br>✅ 👑 Sunday Grand Finale entry<br>✅ Daily goals and streaks
+    ✅ Unlimited pushup recording<br>✅ Form check on every rep<br>✅ Ranks and leaderboard<br>✅ ⚔️ 1v1 duels and trophies<br>✅ 👑 Sunday Grand Finale entry<br>✅ Daily goals and streaks<br>✅ 📊 Progress charts and records<br>✅ 🎨 Themes and ⭐ gold name
     <h1 style="margin-top:14px">₹100 <span class="mut" style="font-size:1rem">/ month</span></h1>
     <div class="bad" id="pnot" style="margin:8px 0"></div>
     <b>Step 1: Scan and pay ₹100</b>
@@ -401,12 +417,12 @@ function renderLB(rows){
   rows.forEach(function(r,i){
     var li=document.createElement('li');if(r.id===myId)li.className='me';
     var a=document.createElement('b');a.textContent=i<3?['🥇','🥈','🥉'][i]:(i+1);
-    var b=document.createElement('span');b.className='n';b.textContent=RANKS[rankOf(r.total)][1]+' '+(r.name||'Anonymous');
+    var b=document.createElement('span');b.className='n';b.textContent=(r.pro?'\u2b50 ':'')+RANKS[rankOf(r.total)][1]+' '+(r.name||'Anonymous');if(r.pro)b.classList.add('gold');
     var c=document.createElement('b');c.textContent=r.total;
     li.appendChild(a);li.appendChild(b);li.appendChild(c);ol.appendChild(li);
   });
 }
-function localLB(){myId='me';renderLB([{id:'me',name:P?P.name:'You',total:total}]);$('lbnote').textContent='Shared leaderboard is unavailable here, showing only your score.'}
+function localLB(){myId='me';renderLB([{id:'me',name:P?P.name:'You',total:total,pro:isPro()}]);$('lbnote').textContent='Shared leaderboard is unavailable here, showing only your score.'}
 async function initDb(){
   try{
     if(!db||!myId){localLB();return}
@@ -417,7 +433,7 @@ async function initDb(){
     afterDb();pushScore();
     db.collection('scores').orderBy('total','desc').limit(20).onSnapshot(function(s){
       clearTimeout(timer);
-      renderLB(s.docs.map(function(d){var x=d.data();return{id:d.id,name:String(x.name||''),total:Number(x.total)||0}}));
+      renderLB(s.docs.map(function(d){var x=d.data();return{id:d.id,name:String(x.name||''),total:Number(x.total)||0,pro:x.pro===true}}));
     },function(){clearTimeout(timer);localLB()});
   }catch(e){localLB()}
 }
@@ -927,6 +943,33 @@ $('aforgot').onclick=function(){
 $('showpw').onclick=function(){var h=$('apass').type==='password';$('apass').type=h?'text':'password';$('apass2').type=h?'text':'password';this.textContent=h?'\ud83d\ude48 Hide password':'\ud83d\udc41 Show password'};
 AF.forEach(function(i){$(i).addEventListener('input',function(){this.classList.remove('err')})});
 $('logout').onclick=function(){auth.signOut().then(function(){['pu_profile','pu_days','pu_total','pu_best','pu_duel'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});location.reload()})};
+var THEMES=[['#ff5a3c','Fire'],['#2f80ed','Ocean'],['#1fa971','Forest'],['#8b5cf6','Royal'],['#f5a623','Gold']];
+function applyTheme(){
+  var c='#ff5a3c';try{if(isPro())c=localStorage.getItem('pu_theme')||c}catch(e){}
+  document.documentElement.style.setProperty('--acc',c);
+  var d=$('dots');if(!d)return;d.textContent='';
+  THEMES.forEach(function(t){var b=document.createElement('button');b.style.background=t[0];b.setAttribute('aria-label',t[1]);if(t[0]===c)b.className='on';
+    b.onclick=function(){if(!isPro())return openPay('Themes are a Pro feature.');try{localStorage.setItem('pu_theme',t[0])}catch(e){}applyTheme()};d.appendChild(b)});
+}
+function renderProgress(){
+  var box=$('progbody');if(!box||!P)return;box.textContent='';
+  if(!isPro()){
+    var m=document.createElement('div');m.className='mut';m.style.margin='8px 0';m.textContent='See your last 7 days as a chart, plus your daily average and best day.';
+    var bt=document.createElement('button');bt.className='sec';bt.textContent='Unlock with Pro';bt.onclick=function(){openPay('Progress charts are a Pro feature.')};
+    box.appendChild(m);box.appendChild(bt);return;
+  }
+  var vals=[],mx=Math.max(P.goal||1,1),best=0,tot=0;
+  for(var i=6;i>=0;i--){var t=Date.now()-i*DAY,v=days[dkey(t)]||0;tot+=v;if(v>mx)mx=v;vals.push([new Date(t).toLocaleDateString(undefined,{weekday:'narrow'}),v,i===0])}
+  Object.keys(days).forEach(function(k){if(days[k]>best)best=days[k]});
+  var w=document.createElement('div');w.className='pbars';
+  vals.forEach(function(x){var c=document.createElement('div');if(x[2])c.className='today';
+    var n=document.createElement('span');n.textContent=x[1]||'';var b=document.createElement('i');b.style.height=Math.max(4,Math.round(x[1]/mx*80))+'%';
+    var l=document.createElement('span');l.textContent=x[0];c.appendChild(n);c.appendChild(b);c.appendChild(l);w.appendChild(c)});
+  var r=document.createElement('div');r.className='mut';
+  r.textContent='Last 7 days: '+tot+' pushups \u00b7 daily average '+Math.round(tot/7)+' \u00b7 best day ever '+best;
+  box.appendChild(w);box.appendChild(r);
+}
+var _render=render;render=function(){_render();applyTheme();renderProgress()};
 var DIP=null;
 function isInstalled(){return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
 function showInstall(){var on=!isInstalled();['ainstall','pinstall'].forEach(function(i){$(i).style.display=on?'block':'none'});if(!on){$('ahint').textContent='';$('phint').textContent=''}}
