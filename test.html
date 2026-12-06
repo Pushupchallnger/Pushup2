@@ -104,14 +104,12 @@ input.shake{animation:shake .45s ease}
 input.err{border-color:var(--bad);box-shadow:0 0 0 3px rgba(229,72,77,.25)}
 .showpw{background:none;color:var(--mut);width:auto;padding:0;margin:-4px 0 10px;font-size:.8rem;font-weight:500}
 /* ---- UI refresh ---- */
-body{background:radial-gradient(900px 420px at 85% -10%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 60%),radial-gradient(700px 380px at -10% 25%,color-mix(in srgb,var(--acc) 12%,transparent),transparent 60%),var(--bg);background-attachment:fixed}
-.card{background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:20px;box-shadow:0 8px 28px rgba(0,0,0,.08)}
+body{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 12%,var(--bg)),var(--bg) 300px) no-repeat,var(--bg)}
+.card{border-radius:20px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
 h1{background:linear-gradient(90deg,var(--fg),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
-nav{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:color-mix(in srgb,var(--card) 80%,transparent);border-radius:22px 22px 0 0}
-button{box-shadow:0 6px 16px color-mix(in srgb,var(--acc) 35%,transparent)}button.sec,nav .t{box-shadow:none}
+nav{border-radius:22px 22px 0 0}
 .bar{height:14px;border-radius:10px}.bar i{background:linear-gradient(90deg,var(--acc),#ffb347)}
-.gold{background:linear-gradient(90deg,#ffd76a,#ff9f1c,#ffd76a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700;animation:shine 3s linear infinite}
-@keyframes shine{to{background-position:-200% 0}}
+.gold{background:linear-gradient(90deg,#ffd76a,#ff9f1c,#ffd76a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700}
 .pbars{display:flex;gap:8px;align-items:flex-end;height:120px;margin:10px 0 6px}
 .pbars div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:.7rem;color:var(--mut)}
 .pbars i{display:block;min-height:4px;margin:3px 0;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,var(--acc),#ffb347)}
