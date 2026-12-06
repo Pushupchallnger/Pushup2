@@ -68,7 +68,7 @@ nav .rec span{display:inline-block;animation:flame 1.4s ease-in-out infinite}
 .rk{text-align:center;padding:10px 2px;border-radius:12px;border:1px solid var(--line);opacity:.45;filter:grayscale(1);transition:all .3s ease}
 .rk.done{opacity:1;filter:none}
 .rk.cur{opacity:1;filter:none;border-color:var(--acc);box-shadow:0 0 0 2px rgba(255,90,60,.25);transform:scale(1.06)}
-.rk i{font-style:normal;font-size:1.8rem;display:block}
+.rk i{font-style:normal;font-size:1.8rem;display:block}.rk img{display:block;margin:0 auto 2px}.rk.cur img{filter:drop-shadow(0 0 6px var(--acc))}
 .rk b{font-size:.75rem;display:block}
 .rk span{font-size:.7rem;color:var(--mut)}
 .hero{text-align:center;padding:6px 0 14px}
@@ -103,6 +103,18 @@ nav .t{width:58px;font-size:.72rem;padding:6px 2px}
 input.shake{animation:shake .45s ease}
 input.err{border-color:var(--bad);box-shadow:0 0 0 3px rgba(229,72,77,.25)}
 .showpw{background:none;color:var(--mut);width:auto;padding:0;margin:-4px 0 10px;font-size:.8rem;font-weight:500}
+/* ---- UI refresh ---- */
+body{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 12%,var(--bg)),var(--bg) 300px) no-repeat,var(--bg)}
+.card{border-radius:20px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+h1{background:linear-gradient(90deg,var(--fg),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{border-radius:22px 22px 0 0}
+.bar{height:14px;border-radius:10px}.bar i{background:linear-gradient(90deg,var(--acc),#ffb347)}
+.gold{background:linear-gradient(90deg,#ffd76a,#ff9f1c,#ffd76a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700}
+.pbars{display:flex;gap:8px;align-items:flex-end;height:120px;margin:10px 0 6px}
+.pbars div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:.7rem;color:var(--mut)}
+.pbars i{display:block;min-height:4px;margin:3px 0;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,var(--acc),#ffb347)}
+.pbars .today i{box-shadow:0 0 12px var(--acc)}
+.dots{display:flex;gap:12px;margin:10px 0 2px}.dots button{width:38px;height:38px;border-radius:50%;padding:0;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line)}.dots button.on{box-shadow:0 0 0 3px var(--fg)}
 </style>
 </head>
 <body>
@@ -225,6 +237,8 @@ input.err{border-color:var(--bad);box-shadow:0 0 0 3px rgba(229,72,77,.25)}
       <div class="st"><b id="s3">0</b><span>Streak</span></div>
       <div class="st"><b id="s4">0</b><span>Active days</span></div>
     </div>
+    <div class="card"><b>📊 Progress</b> <span class="pill">PRO</span><div id="progbody"></div></div>
+    <div class="card"><b>🎨 Theme</b> <span class="pill">PRO</span><div class="dots" id="dots"></div></div>
     <div class="card">
       <b>🏅 Achievements</b>
       <div class="ranks" id="badges"></div>
@@ -301,7 +315,7 @@ input.err{border-color:var(--bad);box-shadow:0 0 0 3px rgba(229,72,77,.25)}
   <div class="ico">⭐</div><h1>PushUp Pro</h1>
   <div class="card" style="text-align:left">
     <div id="paym" class="bad" style="margin-bottom:8px"></div>
-    ✅ Unlimited pushup recording<br>✅ Form check on every rep<br>✅ Ranks and leaderboard<br>✅ ⚔️ 1v1 duels and trophies<br>✅ 👑 Sunday Grand Finale entry<br>✅ Daily goals and streaks
+    ✅ Unlimited pushup recording<br>✅ Form check on every rep<br>✅ Ranks and leaderboard<br>✅ ⚔️ 1v1 duels and trophies<br>✅ 👑 Sunday Grand Finale entry<br>✅ Daily goals and streaks<br>✅ 📊 Progress charts and records<br>✅ 🎨 Themes and ⭐ gold name
     <h1 style="margin-top:14px">₹100 <span class="mut" style="font-size:1rem">/ month</span></h1>
     <div class="bad" id="pnot" style="margin:8px 0"></div>
     <b>Step 1: Scan and pay ₹100</b>
@@ -352,8 +366,8 @@ function render(){
   while((days[dkey(c)]||0)>=g){s++;c-=DAY}
   $('streak').textContent=s;$('best').textContent=best;renderRanks();renderProfile(s);renderFinale();
   var i=rankOf(total),r=RANKS[i],n=RANKS[i+1];
-  $('rank').textContent=r[1]+' '+r[2];$('total').textContent=total+' total';
-  if(n){$('prog').style.width=Math.min(100,(total-r[0])/(n[0]-r[0])*100)+'%';$('next').textContent=(n[0]-total)+' more to '+n[1]+' '+n[2]}
+  var rk=$('rank');rk.textContent='';rk.appendChild(badgeImg(i,34));rk.appendChild(document.createTextNode(' '+r[2]));$('total').textContent=total+' total';
+  if(n){$('prog').style.width=Math.min(100,(total-r[0])/(n[0]-r[0])*100)+'%';$('next').textContent=(n[0]-total)+' more to '+n[2]}
   else{$('prog').style.width='100%';$('next').textContent='Max rank reached!'}
   $('pn').textContent=P.name;$('pd').textContent=P.h+' cm · '+P.w+' kg · goal '+P.goal+'/day'+(P.sty==='knee'?' · knee pushups':'');
   $('pmot').textContent=P.motto?'\u201c'+P.motto+'\u201d':'';
@@ -370,7 +384,7 @@ function renderProfile(streak){
   $('av').style.background='conic-gradient(var(--acc) '+pct+'%,var(--line) 0)';
   $('avl').textContent=P.av||name.charAt(0).toUpperCase();
   $('avl').style.background='linear-gradient(135deg,hsl('+h+',75%,55%),hsl('+((h+50)%360)+',75%,45%))';
-  $('avr').textContent=r[1];$('ptitle').textContent=r[2];
+  var avb=$('avr');avb.textContent='';avb.appendChild(badgeImg(i,32));$('ptitle').textContent=r[2];
   var act=Object.keys(days).filter(function(x){return days[x]>0}).length;
   var goalDay=Object.keys(days).some(function(x){return days[x]>=P.goal});
   $('s1').textContent=total;$('s2').textContent=best;$('s3').textContent=streak;$('s4').textContent=act;
@@ -388,7 +402,7 @@ function renderRanks(){
   var box=$('ranks'),cur=rankOf(total);box.textContent='';
   RANKS.forEach(function(r,i){
     var d=document.createElement('div');d.className='rk'+(i<cur?' done':'')+(i===cur?' cur':'');
-    var a=document.createElement('i');a.textContent=i>cur?'🔒':r[1];
+    var a=document.createElement('i');a.appendChild(badgeImg(i,46));
     var b=document.createElement('b');b.textContent=r[2];
     var c=document.createElement('span');c.textContent=r[0]+(i<=cur?'+':' pushups');
     d.appendChild(a);d.appendChild(b);d.appendChild(c);box.appendChild(d);
@@ -401,12 +415,12 @@ function renderLB(rows){
   rows.forEach(function(r,i){
     var li=document.createElement('li');if(r.id===myId)li.className='me';
     var a=document.createElement('b');a.textContent=i<3?['🥇','🥈','🥉'][i]:(i+1);
-    var b=document.createElement('span');b.className='n';b.textContent=RANKS[rankOf(r.total)][1]+' '+(r.name||'Anonymous');
+    var b=document.createElement('span');b.className='n';b.appendChild(badgeImg(rankOf(r.total),24));var nm=document.createElement('span');nm.textContent=' '+(r.pro?'\u2b50 ':'')+(r.name||'Anonymous');if(r.pro)nm.classList.add('gold');b.appendChild(nm);
     var c=document.createElement('b');c.textContent=r.total;
     li.appendChild(a);li.appendChild(b);li.appendChild(c);ol.appendChild(li);
   });
 }
-function localLB(){myId='me';renderLB([{id:'me',name:P?P.name:'You',total:total}]);$('lbnote').textContent='Shared leaderboard is unavailable here, showing only your score.'}
+function localLB(){myId='me';renderLB([{id:'me',name:P?P.name:'You',total:total,pro:isPro()}]);$('lbnote').textContent='Shared leaderboard is unavailable here, showing only your score.'}
 async function initDb(){
   try{
     if(!db||!myId){localLB();return}
@@ -417,7 +431,7 @@ async function initDb(){
     afterDb();pushScore();
     db.collection('scores').orderBy('total','desc').limit(20).onSnapshot(function(s){
       clearTimeout(timer);
-      renderLB(s.docs.map(function(d){var x=d.data();return{id:d.id,name:String(x.name||''),total:Number(x.total)||0}}));
+      renderLB(s.docs.map(function(d){var x=d.data();return{id:d.id,name:String(x.name||''),total:Number(x.total)||0,pro:x.pro===true}}));
     },function(){clearTimeout(timer);localLB()});
   }catch(e){localLB()}
 }
@@ -796,7 +810,7 @@ function afterDb(){
     s.docs.forEach(function(d,i){
       var x=d.data(),li=document.createElement('li');if(d.id===myId)li.className='me';
       var a=document.createElement('b');a.textContent=i<3?['🥇','🥈','🥉'][i]:(i+1);
-      var n=document.createElement('span');n.className='n';n.textContent=RANKS[rankOf(Number(x.total)||0)][1]+' '+String(x.name||'Anonymous');
+      var n=document.createElement('span');n.className='n';n.appendChild(badgeImg(rankOf(Number(x.total)||0),24));n.appendChild(document.createTextNode(' '+String(x.name||'Anonymous')));
       var t=document.createElement('b');t.textContent='🏆 '+(Number(x.trophies)||0);
       li.appendChild(a);li.appendChild(n);li.appendChild(t);ol.appendChild(li);
     });
@@ -927,6 +941,48 @@ $('aforgot').onclick=function(){
 $('showpw').onclick=function(){var h=$('apass').type==='password';$('apass').type=h?'text':'password';$('apass2').type=h?'text':'password';this.textContent=h?'\ud83d\ude48 Hide password':'\ud83d\udc41 Show password'};
 AF.forEach(function(i){$(i).addEventListener('input',function(){this.classList.remove('err')})});
 $('logout').onclick=function(){auth.signOut().then(function(){['pu_profile','pu_days','pu_total','pu_best','pu_duel'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});location.reload()})};
+var ACCENTS=[['#ff5a3c','Fire'],['#2f80ed','Ocean'],['#1fa971','Forest'],['#8b5cf6','Royal'],['#f5a623','Gold']];
+function applyAccent(){
+  var c='#ff5a3c';try{if(isPro())c=localStorage.getItem('pu_accent')||c}catch(e){}
+  document.documentElement.style.setProperty('--acc',c);
+  var d=$('dots');if(!d)return;d.textContent='';
+  ACCENTS.forEach(function(t){var b=document.createElement('button');b.style.background=t[0];b.setAttribute('aria-label',t[1]);if(t[0]===c)b.className='on';
+    b.onclick=function(){if(!isPro())return openPay('Themes are a Pro feature.');try{localStorage.setItem('pu_accent',t[0])}catch(e){}applyAccent()};d.appendChild(b)});
+}
+function renderProgress(){
+  var box=$('progbody');if(!box||!P)return;box.textContent='';
+  if(!isPro()){
+    var m=document.createElement('div');m.className='mut';m.style.margin='8px 0';m.textContent='See your last 7 days as a chart, plus your daily average and best day.';
+    var bt=document.createElement('button');bt.className='sec';bt.textContent='Unlock with Pro';bt.onclick=function(){openPay('Progress charts are a Pro feature.')};
+    box.appendChild(m);box.appendChild(bt);return;
+  }
+  var vals=[],mx=Math.max(P.goal||1,1),best=0,tot=0;
+  for(var i=6;i>=0;i--){var t=Date.now()-i*DAY,v=days[dkey(t)]||0;tot+=v;if(v>mx)mx=v;vals.push([new Date(t).toLocaleDateString(undefined,{weekday:'narrow'}),v,i===0])}
+  Object.keys(days).forEach(function(k){if(days[k]>best)best=days[k]});
+  var w=document.createElement('div');w.className='pbars';
+  vals.forEach(function(x){var c=document.createElement('div');if(x[2])c.className='today';
+    var n=document.createElement('span');n.textContent=x[1]||'';var b=document.createElement('i');b.style.height=Math.max(4,Math.round(x[1]/mx*80))+'%';
+    var l=document.createElement('span');l.textContent=x[0];c.appendChild(n);c.appendChild(b);c.appendChild(l);w.appendChild(c)});
+  var r=document.createElement('div');r.className='mut';
+  r.textContent='Last 7 days: '+tot+' pushups \u00b7 daily average '+Math.round(tot/7)+' \u00b7 best day ever '+best;
+  box.appendChild(w);box.appendChild(r);
+}
+var _render=render;render=function(){_render();applyAccent();renderProgress()};
+/* ---------- Rank badges (game style, drawn in code) ---------- */
+var BCOL=[['#e7a15c','#8a4b17','#ffe2b8'],['#eef2f7','#8794a8','#ffffff'],['#ffe27a','#d08a0b','#fff6c9'],['#6fd0ff','#1f62d6','#d9f2ff'],['#69f0ae','#0f8a55','#d8ffe9'],['#ff7b7b','#b3122b','#ffd6d6'],['#ffe27a','#ff3d81','#ffffff']];
+function badgeSVG(i){
+  var T=BCOL[i],g='g'+i;
+  var s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="'+g+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+T[0]+'"/><stop offset="1" stop-color="'+T[1]+'"/></linearGradient></defs>';
+  if(i>=5)s+='<defs><radialGradient id="h'+i+'"><stop offset=".55" stop-color="'+T[0]+'" stop-opacity=".55"/><stop offset="1" stop-color="'+T[0]+'" stop-opacity="0"/></radialGradient></defs><circle cx="32" cy="34" r="31" fill="url(#h'+i+')"/>';
+  if(i>=4)s+='<path d="M32 30L3 16L9 33L1 43L16 42L23 53Z" fill="'+T[1]+'"/><path d="M32 30L61 16L55 33L63 43L48 42L41 53Z" fill="'+T[1]+'"/>';
+  s+='<path d="M32 4L54 12V32C54 46 44 56 32 61C20 56 10 46 10 32V12Z" fill="url(#'+g+')" stroke="'+T[2]+'" stroke-width="2.5"/>';
+  s+='<path d="M32 10L48 16V32C48 42 41 50 32 55C23 50 16 42 16 32V16Z" fill="none" stroke="'+T[2]+'" stroke-opacity=".6" stroke-width="1.5"/>';
+  if(i<3){for(var k=0;k<=i;k++){var y=22+k*9-i*4.5;s+='<path d="M22 '+(y+9)+'L32 '+y+'L42 '+(y+9)+'V'+(y+13)+'L32 '+(y+4)+'L22 '+(y+13)+'Z" fill="'+T[2]+'"/>'}}
+  else if(i<6){var pts=[],R=i===5?14:11;for(var j=0;j<10;j++){var a=-Math.PI/2+j*Math.PI/5,r=j%2?R*.42:R;pts.push((32+r*Math.cos(a)).toFixed(1)+','+(33+r*Math.sin(a)).toFixed(1))}s+='<polygon points="'+pts.join(' ')+'" fill="'+T[2]+'"/>'}
+  else{s+='<path d="M19 40V24L26 31L32 19L38 31L45 24V40Z" fill="'+T[2]+'"/><circle cx="32" cy="17" r="2.5" fill="'+T[1]+'"/><circle cx="19" cy="22" r="2" fill="'+T[1]+'"/><circle cx="45" cy="22" r="2" fill="'+T[1]+'"/><path d="M21 44H43" stroke="'+T[2]+'" stroke-width="3" stroke-linecap="round"/>'}
+  return 'data:image/svg+xml;utf8,'+encodeURIComponent(s+'</svg>');
+}
+function badgeImg(i,px){var m=document.createElement('img');m.src=badgeSVG(i);m.alt=RANKS[i][2];m.width=px;m.height=px;m.style.cssText='display:inline-block;vertical-align:middle;flex:none';return m}
 var DIP=null;
 function isInstalled(){return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
 function showInstall(){var on=!isInstalled();['ainstall','pinstall'].forEach(function(i){$(i).style.display=on?'block':'none'});if(!on){$('ahint').textContent='';$('phint').textContent=''}}
