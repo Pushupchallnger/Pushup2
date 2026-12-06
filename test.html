@@ -135,6 +135,18 @@ nav{border-radius:22px 22px 0 0}
 .pbars i{display:block;min-height:4px;margin:3px 0;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,var(--acc),#ffb347)}
 .pbars .today i{box-shadow:0 0 12px var(--acc)}
 .dots{display:flex;gap:12px;margin:10px 0 2px}.dots button{width:38px;height:38px;border-radius:50%;padding:0;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line)}.dots button.on{box-shadow:0 0 0 3px var(--fg)}
+.ladder{position:relative;width:100%}
+.ladder svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lp{fill:none;stroke:var(--line);stroke-width:5;stroke-linecap:round;stroke-dasharray:1 9;vector-effect:non-scaling-stroke}
+.lp.on{stroke:var(--acc);stroke-dasharray:none}
+.lnode{position:absolute;width:104px;margin-left:-52px;text-align:center}
+.lnode img{display:block;margin:0 auto 2px}
+.lnode b{display:block;font-size:.82rem}
+.lnode span{display:block;font-size:.68rem;color:var(--mut)}
+.lnode.lock img{opacity:.45;filter:grayscale(1)}
+.lnode.cur img{filter:drop-shadow(0 0 8px var(--acc));animation:lpulse 2s ease-in-out infinite}
+.lnode.cur b{color:var(--acc)}
+@keyframes lpulse{50%{transform:scale(1.1)}}
 </style>
 </head>
 <body>
@@ -420,13 +432,24 @@ function renderProfile(streak){
   });
 }
 function renderRanks(){
-  var box=$('ranks'),cur=rankOf(total);box.textContent='';
+  var box=$('ranks'),cur=rankOf(total),N=RANKS.length,RH=118,H=N*RH,NS='http://www.w3.org/2000/svg';
+  box.textContent='';box.className='ladder';box.style.height=H+'px';
+  function cx(i){return i%2===0?27:73}
+  function cy(i){return (N-1-i)*RH+36}
+  var svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 100 '+H);svg.setAttribute('preserveAspectRatio','none');
+  for(var i=0;i<N-1;i++){
+    var p=document.createElementNS(NS,'path'),m=(cy(i)+cy(i+1))/2;
+    p.setAttribute('d','M'+cx(i)+' '+cy(i)+' C'+cx(i)+' '+m+' '+cx(i+1)+' '+m+' '+cx(i+1)+' '+cy(i+1));
+    p.setAttribute('class','lp'+(i<cur?' on':''));svg.appendChild(p);
+  }
+  box.appendChild(svg);
   RANKS.forEach(function(r,i){
-    var d=document.createElement('div');d.className='rk'+(i<cur?' done':'')+(i===cur?' cur':'');
-    var a=document.createElement('i');a.appendChild(badgeImg(i,46));
+    var n=document.createElement('div');n.className='lnode'+(i===cur?' cur':(i<cur?' done':' lock'));
+    n.style.left=cx(i)+'%';n.style.top=(cy(i)-30)+'px';
     var b=document.createElement('b');b.textContent=r[2];
-    var c=document.createElement('span');c.textContent=r[0]+(i<=cur?'+':' pushups');
-    d.appendChild(a);d.appendChild(b);d.appendChild(c);box.appendChild(d);
+    var t=document.createElement('span');
+    t.textContent=i===cur?(RANKS[i+1]?total+' / '+RANKS[i+1][0]:'MAX RANK'):(i<cur?'Reached':r[0]+' pushups');
+    n.appendChild(badgeImg(i,60));n.appendChild(b);n.appendChild(t);box.appendChild(n);
   });
 }
 /* ---------- Leaderboard ---------- */
@@ -655,7 +678,7 @@ function loop(ts){
 function popRep(){var b=$('bigc');if(b)b.textContent=session;var p=$('plus');if(p){p.classList.remove('go');void p.offsetWidth;p.classList.add('go')}}
 function registerRep(){
         session++;total++;if(session>best)best=session;popRep();
-        var k=dkey(),before=days[k]||0;days[k]=before+1;
+        var k=dkey(),before=days[k]||0;days[k]=before+1;bumpWeek();
         var cEl=$('count');cEl.textContent=session;cEl.classList.remove('pop');void cEl.offsetWidth;cEl.classList.add('pop');if(ls('pu_vib')!=='0'&&navigator.vibrate)try{navigator.vibrate(40)}catch(e){}
         say(before+1===P.goal?'🎉 Daily goal reached!':'✅ Good rep!','ok');
         $('rg').textContent='Today '+days[k]+' / '+P.goal;saveLocal();render();if(duel&&duel.live)duelRep();
@@ -732,14 +755,24 @@ $('stop').onclick=function(){
 
 /* ---------- Sunday Grand Finale ---------- */
 var FIN=[],PRIZE=[1000,500,100];
-function wkStart(){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
-function wkKey(){return dkey(wkStart().getTime())}
-function weekReps(){var s=wkStart(),t=0;for(var i=0;i<7;i++){t+=days[dkey(new Date(s.getFullYear(),s.getMonth(),s.getDate()+i).getTime())]||0}return t}
+var IST=19800000,RESET_H=3600000,WK;
+function wkStartMs(){var d=new Date(Date.now()+IST-RESET_H),dow=(d.getUTCDay()+6)%7;return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-dow)-IST+RESET_H}
+function wkKey(){var d=new Date(wkStartMs()+IST);return 'W'+d.getUTCFullYear()+'-'+(d.getUTCMonth()+1)+'-'+d.getUTCDate()}
+function weekReps(){
+  var k=wkKey();
+  if(WK===undefined){try{WK=JSON.parse(ls('pu_wk')||'null')}catch(e){WK=null}}
+  if(!WK){var t=0,ms=wkStartMs();for(var i=0;i<7;i++)t+=days[dkey(ms+i*DAY)]||0;WK={k:k,n:t};ls('pu_wk',JSON.stringify(WK))}
+  else if(WK.k!==k){WK={k:k,n:0};ls('pu_wk',JSON.stringify(WK))}
+  return WK.n;
+}
+function bumpWeek(){weekReps();WK.n++;ls('pu_wk',JSON.stringify(WK))}
+var WKNOW=wkKey();
+setInterval(function(){if(wkKey()!==WKNOW&&$('cam').className.indexOf('on')<0)location.reload()},30000);
 function fmt(n){return '\u20b9'+n.toLocaleString('en-IN')}
 function renderFinale(){
   if(!P)return;
-  var ms=wkStart().getTime()+7*DAY-Date.now(),dd=Math.floor(ms/DAY),hh=Math.floor(ms%DAY/3600000),mm=Math.floor(ms%3600000/60000);
-  $('fcd').textContent=(new Date().getDay()===0?'Finale day! ':'')+'Ends in '+(dd>0?dd+'d ':'')+hh+'h '+mm+'m';
+  var ms=wkStartMs()+7*DAY-Date.now(),dd=Math.floor(ms/DAY),hh=Math.floor(ms%DAY/3600000),mm=Math.floor(ms%3600000/60000);
+  $('fcd').textContent=(new Date().getDay()===0?'Finale day! ':'')+'Resets Mon 1 AM \u00b7 in '+(dd>0?dd+'d ':'')+hh+'h '+mm+'m';
   var mine=weekReps(),idx=FIN.findIndex(function(r){return r.id===myId}),t;
   if(!isPro())t='Subscribe to PushUp Pro to enter. You have '+mine+' pushups this week.';
   else if(mine<1)t='Do your first pushup this week to enter.';
