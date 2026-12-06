@@ -88,6 +88,26 @@ nav .t{width:58px;font-size:.72rem;padding:6px 2px}
 .formtag{position:absolute;left:8px;right:8px;top:8px;text-align:center;padding:6px 10px;border-radius:10px;font-weight:700;font-size:.9rem;background:rgba(0,0,0,.55);color:#fff}
 .formtag.ok{background:rgba(31,169,113,.88)}
 .formtag.bad{background:rgba(229,72,77,.92)}
+#bigc{position:absolute;left:0;right:0;bottom:26px;text-align:center;font-size:64px;font-weight:900;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.7);pointer-events:none}
+#plus{position:absolute;top:34%;right:16%;font-size:54px;font-weight:900;color:#2cff7a;text-shadow:0 0 14px rgba(44,255,122,.8);opacity:0;pointer-events:none}
+#plus.go{animation:plusUp .8s ease-out}
+@keyframes plusUp{0%{opacity:0;transform:translateY(16px) scale(.6)}25%{opacity:1;transform:translateY(0) scale(1.15)}100%{opacity:0;transform:translateY(-34px) scale(1)}}
+#rec{background:#000;overflow:hidden;padding:0}
+#rec>.v{position:absolute;inset:0;padding:0;margin:0;max-width:none}
+#rec .vid{position:absolute;inset:0;margin:0!important;border-radius:0;aspect-ratio:auto}
+#rec .vid video,#rec .vid canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#rec.fill .vid video,#rec.fill .vid canvas{object-fit:cover}
+#fitbtn{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 84px);z-index:4;width:auto;padding:6px 12px;font-size:.85rem;border-radius:20px;background:rgba(0,0,0,.55);color:#fff}
+#rec .vid video.mir{transform:scaleX(-1)}
+#rec .row{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:12px;right:12px;z-index:3;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+#rec .row .mut{color:#fff}
+#rec .formtag{top:calc(env(safe-area-inset-top,0px) + 44px)}
+#rec #count,#rec .rechint{display:none}
+#rec #msg{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);z-index:3;color:#fff;background:rgba(0,0,0,.5);border-radius:12px;padding:8px 12px}
+#rec #bigc{bottom:calc(env(safe-area-inset-bottom,0px) + 124px)}
+#rec #stop{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:auto;z-index:3}
+#rec #dbg{top:calc(env(safe-area-inset-top,0px) + 84px);bottom:auto}
+#dbg{position:absolute;left:6px;bottom:6px;font:11px monospace;color:#fff;background:rgba(0,0,0,.5);padding:2px 6px;border-radius:6px;pointer-events:none}
 .abanner{display:none;border-radius:14px;padding:12px 14px;margin:8px 0;border:1px solid var(--line);background:var(--bg)}
 .abanner.show{display:flex;gap:10px;align-items:flex-start;animation:slideUp .35s cubic-bezier(.2,.8,.2,1) both}
 .abanner .bi{font-size:1.7rem;line-height:1;display:inline-block}
@@ -293,10 +313,11 @@ nav{border-radius:22px 22px 0 0}
 <!-- Recording -->
 <div class="full" id="rec" style="display:none"><div class="v on">
   <div class="row"><b>Recording</b><span class="mut" id="rg"></span></div>
-  <div class="vid" style="margin:10px 0"><video id="v" playsinline muted></video><canvas id="pose"></canvas><div class="formtag" id="formtag"></div></div>
+  <button id="fitbtn" type="button">🔍 Fill screen</button>
+  <div class="vid" style="margin:10px 0"><video id="v" playsinline muted></video><canvas id="pose"></canvas><div class="formtag" id="formtag"></div><div id="bigc">0</div><div id="plus">+1</div><div id="dbg"></div></div>
   <div class="big" id="count">0</div>
   <div class="msg" id="msg">Get in position…</div>
-  <div class="mut ctr" style="margin:8px 0 14px">Phone on the floor, facing your side. The stick man turns green when your form is right and red when it is wrong. Shallow, bouncy or sagging reps are not counted.</div>
+  <div class="mut ctr rechint" style="margin:8px 0 14px">Put the phone on the floor in FRONT of you, facing you, so your arms, shoulders and hips are in view. The stick man turns green when your form is right and red when it is wrong. Shallow or bouncy reps are not counted.</div>
   <button id="stop">Stop</button>
 </div></div>
 
@@ -478,7 +499,9 @@ async function startCam(){
   try{
     stopCam();
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:640},height:{ideal:480}},audio:false});
-    $('v').srcObject=stream;await $('v').play();return true;
+    $('v').srcObject=stream;await $('v').play();
+    try{var tk=stream.getVideoTracks()[0],cp=tk.getCapabilities&&tk.getCapabilities();if(cp&&cp.zoom&&cp.zoom.min!=null)tk.applyConstraints({advanced:[{zoom:cp.zoom.min}]}).catch(function(){})}catch(e){}
+    return true;
   }catch(e){return false}
 }
 $('allow').onclick=async function(){
@@ -535,47 +558,80 @@ async function loadPose(){
     var fs=await m.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
     var opts=function(d){return{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:d},runningMode:'VIDEO',numPoses:1}};
     try{pose=await m.PoseLandmarker.createFromOptions(fs,opts('GPU'))}catch(e1){pose=await m.PoseLandmarker.createFromOptions(fs,opts('CPU'))}
-    setForm('','Get your whole body in view');
-  }catch(e){poseOff=true;setForm('','Stick man unavailable (counting still works)')}
+    setForm('','Get your whole body in view');say('Get into push-up position facing the camera');
+  }catch(e){poseOff=true;setForm('bad','Body tracking could not load');say('Could not load body tracking. Check your internet and reopen.','bad')}
   poseLoading=false;
+}
+var TORSO_MAX=0.95,WRIST_MIN=0.6,BODY_MIN3=145,MIR=true,wl=null;
+$('fitbtn').onclick=function(){var f=$('rec').classList.toggle('fill');this.textContent=f?'\ud83d\udd0d Wide view':'\ud83d\udd0d Fill screen'};
+function enterFS(){
+  try{var el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen({navigationUI:'hide'}).catch(function(){})}catch(e){}
+  try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(l){wl=l}).catch(function(){})}catch(e){}
+}
+function exitFS(){
+  try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){})}catch(e){}
+  try{if(wl){wl.release();wl=null}}catch(e){}
+}
+function ang3(a,b,c){var x1=a.x-b.x,y1=a.y-b.y,z1=(a.z||0)-(b.z||0),x2=c.x-b.x,y2=c.y-b.y,z2=(c.z||0)-(b.z||0),d=Math.sqrt(x1*x1+y1*y1+z1*z1)*Math.sqrt(x2*x2+y2*y2+z2*z2)+1e-9;return Math.acos(Math.max(-1,Math.min(1,(x1*x2+y1*y2+z1*z2)/d)))*180/Math.PI}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function dbg(t){var d=$('dbg');if(d)d.textContent=t}
+function drawDepth(c,W2,H2,pct,col,tp){
+  var bx=W2*0.035,bw=W2*0.07,by=H2*0.28,bh=H2*0.42,ty=by+bh*(1-tp);
+  c.save();c.shadowBlur=0;
+  c.fillStyle='rgba(0,0,0,.5)';rr(c,bx,by,bw,bh,bw/2);c.fill();
+  if(pct>0){c.fillStyle=col;var fh=Math.max(bw,bh*pct);rr(c,bx,by+bh-fh,bw,fh,bw/2);c.fill()}
+  c.strokeStyle='#fff';c.lineWidth=Math.max(2,W2/200);c.beginPath();c.moveTo(bx-4,ty);c.lineTo(bx+bw+4,ty);c.stroke();
+  c.fillStyle='#fff';c.font='bold '+Math.round(W2*0.03)+'px sans-serif';c.fillText('DEPTH',bx,by-8);
+  c.restore();
 }
 function poseFrame(v,ts){
   if(!pose||!pcx||!v.videoWidth)return;
   if(pcv.width!==v.videoWidth){pcv.width=v.videoWidth;pcv.height=v.videoHeight}
   var W2=pcv.width,H2=pcv.height;pcx.clearRect(0,0,W2,H2);
   var r;try{r=pose.detectForVideo(v,ts)}catch(e){return}
-  var L=r&&r.landmarks&&r.landmarks[0];
-  if(!L){setForm('','Step back so your whole body is visible');return}
-  var vis=function(i){return L[i].visibility==null?1:L[i].visibility};
-  var lv=0,rv=0;SIDES[0].forEach(function(i){lv+=vis(i)});SIDES[1].forEach(function(i){rv+=vis(i)});
-  var S=lv>=rv?SIDES[0]:SIDES[1];
-  var ki=(P&&P.sty==='knee')?4:5;
-  var mv=Math.min(vis(S[0]),vis(S[1]),vis(S[2]),vis(S[3]),vis(S[ki]));
-  var Q=S.map(function(i){return{x:L[i].x*W2,y:L[i].y*H2}});
-  var nose={x:L[0].x*W2,y:L[0].y*H2};
-  var sh=Q[0],el=Q[1],wr=Q[2],hp=Q[3],kn=Q[4],ak=Q[ki];
-  var body=ang(sh,hp,ak),dx=ak.x-sh.x,yl=Math.abs(dx)>1?sh.y+(hp.x-sh.x)*(ak.y-sh.y)/dx:sh.y;
-  var low=mv<POSE_VIS,bad=!low&&body<BODY_MIN,why=hp.y>yl?'hips sagging':'hips too high';
-  var col=low?'#cbd5e1':(bad?'#e5484d':'#1fa971'),lw=Math.max(5,W2/90);
-  pcx.lineCap='round';pcx.lineJoin='round';pcx.lineWidth=lw;
-  function line(pts,c){pcx.strokeStyle=c;pcx.beginPath();pts.forEach(function(p,i){if(i)pcx.lineTo(p.x,p.y);else pcx.moveTo(p.x,p.y)});pcx.stroke()}
-  line([nose,sh],col);
-  pcx.strokeStyle=col;pcx.beginPath();pcx.arc(nose.x,nose.y,Math.max(10,W2/30),0,6.2832);pcx.stroke();
-  line([sh,hp,kn,Q[5]],col);
-  line([sh,el,wr],'#7dd3fc');
-  pcx.fillStyle='#fff';[sh,el,wr,hp,kn,ak].forEach(function(p){pcx.beginPath();pcx.arc(p.x,p.y,lw*0.8,0,6.2832);pcx.fill()});
-  if(bad){pcx.strokeStyle='#e5484d';pcx.lineWidth=3;pcx.beginPath();pcx.arc(hp.x,hp.y,lw*2.6,0,6.2832);pcx.stroke()}
-  if(low)setForm('','Whole body not visible, step back or turn sideways');
-  else if(bad)setForm('bad','\u26a0 Fix your form: '+why);
+  var L=r&&r.landmarks&&r.landmarks[0],WL=r&&r.worldLandmarks&&r.worldLandmarks[0];
+  if(!L){setForm('','Get your arms, shoulders and hips in view');repLogic(false,false,0,0,false,'',ts);dbg('no body');return}
+  function pt(i){var q=L[i];return{x:(MIR?1-q.x:q.x)*W2,y:q.y*H2,v:q.visibility==null?1:q.visibility}}
+  var ls=pt(11),rs=pt(12),le=pt(13),re=pt(14),lw=pt(15),rw=pt(16),lh=pt(23),rh=pt(24),lk=pt(25),rk=pt(26),la=pt(27),ra=pt(28);
+  var armsOk=Math.min(ls.v,rs.v,le.v,re.v,lw.v,rw.v)>=0.5,hipsOk=Math.min(lh.v,rh.v)>=0.4;
+  var sw=Math.hypot(ls.x-rs.x,ls.y-rs.y),okw=sw>W2*0.05;
+  var msy=(ls.y+rs.y)/2,torso=okw?Math.abs((lh.y+rh.y)/2-msy)/sw:9,wrr=okw?((lw.y+rw.y)/2-msy)/sw:0;
+  var strict=armsOk&&hipsOk&&torso<=TORSO_MAX&&wrr>=WRIST_MIN;
+  var e=0;
+  if(armsOk){
+    var e1=WL?ang3(WL[11],WL[13],WL[15]):ang(ls,le,lw),e2=WL?ang3(WL[12],WL[14],WL[16]):ang(rs,re,rw),ea=(e1+e2)/2;
+    smE=smE===null?ea:smE*0.5+ea*0.5;e=smE;
+  }
+  var bad=false,why='keep your body straight';
+  if(WL&&hipsOk&&Math.min(lk.v,rk.v)>=0.4){
+    var md=function(i,j){return{x:(WL[i].x+WL[j].x)/2,y:(WL[i].y+WL[j].y)/2,z:(WL[i].z+WL[j].z)/2}};
+    bad=ang3(md(11,12),md(23,24),md(25,26))<BODY_MIN3;
+  }
+  var active=pst>0||strict,col=!armsOk?'#cbd5e1':(active?((bad&&pst===2)?'#ff4d4f':'#2cff7a'):'#e5e7eb');
+  var lwid=Math.max(5,W2/75);
+  pcx.lineCap='round';pcx.lineJoin='round';pcx.lineWidth=lwid;pcx.strokeStyle=col;pcx.shadowColor=col;pcx.shadowBlur=14;
+  function seg(p,q){if(p.v<0.3||q.v<0.3)return;pcx.beginPath();pcx.moveTo(p.x,p.y);pcx.lineTo(q.x,q.y);pcx.stroke()}
+  seg(ls,rs);seg(ls,lh);seg(rs,rh);seg(lh,rh);
+  seg(ls,le);seg(le,lw);seg(rs,re);seg(re,rw);
+  seg(lh,lk);seg(lk,la);seg(rh,rk);seg(rk,ra);
+  pcx.shadowBlur=0;pcx.fillStyle='#fff';
+  [ls,rs,le,re,lw,rw,lh,rh,lk,rk,la,ra].forEach(function(p){if(p.v<0.3)return;pcx.beginPath();pcx.arc(p.x,p.y,lwid*0.9,0,6.2832);pcx.fill()});
+  var dep=(pst>0&&topE>0&&armsOk)?depthOf(e,wrr):0;
+  if(armsOk)drawDepth(pcx,W2,H2,Math.min(1,dep/1.5),col,1/1.5);
+  if(!armsOk)setForm('','Get your arms, shoulders and hips in view');
+  else if(pst===0&&!strict)setForm('','Get into push-up position facing the camera');
+  else if(bad&&pst===2)setForm('bad','\u26a0 Fix your form: '+why);
   else setForm('ok','\u2705 Good form');
-  if(ph===1&&!low){fg++;if(bad){fb++;fmsg=why}}
+  if(pst===2&&armsOk){fg++;if(bad){fb++;fmsg=why}}
+  repLogic(strict,armsOk,e,wrr,bad,why,ts);
+  dbg('elbow '+(armsOk?Math.round(e):'-')+'\u00b0 torso '+torso.toFixed(2)+' wrist '+wrr.toFixed(2)+' depth '+dep.toFixed(2)+' state '+pst);
 }
 
 /* ---------- Rep detection ---------- */
 var W=64,H=48,cv=document.createElement('canvas');cv.width=W;cv.height=H;
 var cx=cv.getContext('2d',{willReadFrequently:true});
 var running=false,prev=null,pos=0,base=0,raf=0,lastT=0,ph=0,hi=0,lo=0,t0=0,sm=0;
-var MIN_DEPTH=3.0,MIN_MS=900,MAX_MS=8000;
+var MIN_DEPTH=3.0,MIN_MS=700,MAX_MS=8000;
 function say(t,c){var m=$('msg');m.textContent=t;m.className='msg '+(c||'')}
 function loop(ts){
   if(!running)return;raf=requestAnimationFrame(loop);
@@ -591,10 +647,54 @@ function loop(ts){
       var iy=(g[k+W]-g[k-W])/2;num+=it*iy;den+=iy*iy;
     }
     var vy=den>50?-num/den:0;if(vy>2)vy=2;if(vy<-2)vy=-2;
-    pos+=vy;base+=(pos-base)*0.004;sm+=((-(pos-base))-sm)*0.5;track(sm,ts);
+    pos+=vy;base+=(pos-base)*0.004;sm+=((-(pos-base))-sm)*0.5;
   }
   if(pose)poseFrame(v,ts);
   prev=g;
+}
+function popRep(){var b=$('bigc');if(b)b.textContent=session;var p=$('plus');if(p){p.classList.remove('go');void p.offsetWidth;p.classList.add('go')}}
+function registerRep(){
+        session++;total++;if(session>best)best=session;popRep();
+        var k=dkey(),before=days[k]||0;days[k]=before+1;
+        var cEl=$('count');cEl.textContent=session;cEl.classList.remove('pop');void cEl.offsetWidth;cEl.classList.add('pop');if(ls('pu_vib')!=='0'&&navigator.vibrate)try{navigator.vibrate(40)}catch(e){}
+        say(before+1===P.goal?'🎉 Daily goal reached!':'✅ Good rep!','ok');
+        $('rg').textContent='Today '+days[k]+' / '+P.goal;saveLocal();render();if(duel&&duel.live)duelRep();
+        if(session%5===0)pushScore();
+}
+/* ---- Pose-based rep counter: counts ONLY when a body is seen in push-up position ---- */
+var pst=0,pup=0,pmin=180,pt0=0,smE=null;
+var UP_A=135,DROP_E=32,DROP_W=0.30,topE=0,topW=0,peak=0,aE=0,aW=0;
+function depthOf(e,w){
+  var d=(topE-e)/DROP_E;
+  if(topW>0.3){var d2=(topW-w)/(topW*DROP_W);if(d2>d)d=d2}
+  return d<0?0:d;
+}
+function repLogic(strict,loose,e,w,bad,why,ts){
+  if(pst===0){
+    if(!strict||!e){if(pup>0)say('Get into push-up position facing the camera');pup=0;aE=0;aW=0;return}
+    if(e>UP_A){
+      pup++;aE+=e;aW+=w;
+      if(pup>=5){pst=1;topE=aE/pup;topW=aW/pup;aE=0;aW=0;say('\u2705 Ready. Start your push-ups!')}
+    }else{pup=0;aE=0;aW=0}
+    return;
+  }
+  if(!loose){pst=0;pup=0;say('Get into push-up position facing the camera');return}
+  var d=depthOf(e,w);
+  if(pst===1){
+    if(!strict){pst=0;pup=0;return}
+    if(d<0.2){topE=topE*0.9+e*0.1;topW=topW*0.9+w*0.1}
+    else if(d>=0.4){pst=2;peak=d;pt0=ts;fb=0;fg=0;fmsg=''}
+    return;
+  }
+  if(d>peak)peak=d;
+  if(d<=0.25){
+    var dur=ts-pt0;pst=1;
+    if(peak<1)say('\u274c Not counted: go lower','bad');
+    else if(dur<MIN_MS)say('\u274c Not counted: too fast, slow down','bad');
+    else if(dur>MAX_MS)say('\u274c Not counted: too slow','bad');
+    else if(fg>=3&&fb/fg>0.5)say('\u274c Not counted: '+(fmsg||'keep your body straight'),'bad');
+    else registerRep();
+  }else if(ts-pt0>MAX_MS){pst=0;pup=0}
 }
 function track(s,now){
   if(ph===0){if(s>hi)hi=s;if(hi-s>=1.2){ph=1;lo=s;t0=now;fb=0;fg=0;fmsg=''}}
@@ -607,23 +707,16 @@ function track(s,now){
       else if(dur<MIN_MS)say('❌ Not counted: too fast, slow down','bad');
       else if(dur>MAX_MS)say('❌ Not counted: too slow','bad');
       else if(fg>=4&&fb/fg>0.4)say('❌ Not counted: '+(fmsg||'keep your body straight'),'bad');
-      else{
-        session++;total++;if(session>best)best=session;
-        var k=dkey(),before=days[k]||0;days[k]=before+1;
-        var cEl=$('count');cEl.textContent=session;cEl.classList.remove('pop');void cEl.offsetWidth;cEl.classList.add('pop');if(ls('pu_vib')!=='0'&&navigator.vibrate)try{navigator.vibrate(40)}catch(e){}
-        say(before+1===P.goal?'🎉 Daily goal reached!':'✅ Good rep!','ok');
-        $('rg').textContent='Today '+days[k]+' / '+P.goal;saveLocal();render();if(duel&&duel.live)duelRep();
-        if(session%5===0)pushScore();
-      }
+      else registerRep();
       ph=0;hi=s;
     }else if(now-t0>MAX_MS){ph=0;hi=s}
   }
 }
 async function openRec(){
-  $('rec').style.display='block';session=0;$('count').textContent='0';say('Starting camera…');
+  enterFS();$('rec').style.display='block';session=0;$('count').textContent='0';$('bigc').textContent='0';dbg('');say('Starting camera…');
   $('rg').textContent='Today '+(days[dkey()]||0)+' / '+P.goal;
   if(!(await startCam())){say('Camera blocked. Allow it in Chrome (lock icon > Permissions) and try again.','bad');return}
-  prev=null;pos=0;base=0;ph=0;hi=0;lo=0;sm=0;fb=0;fg=0;fmsg='';running=true;say('Get in position and start!');
+  MIR=(facing==='user');$('v').classList.toggle('mir',MIR);$('rec').classList.remove('fill');$('fitbtn').textContent='\ud83d\udd0d Fill screen';prev=null;pos=0;base=0;ph=0;hi=0;lo=0;sm=0;fb=0;fg=0;fmsg='';pst=0;pup=0;smE=null;poseOff=false;running=true;say(pose?'Get into push-up position facing the camera':'Loading body tracking\u2026');
   pcv=$('pose');pcx=pcv.getContext('2d');setForm('',pose?'Get your whole body in view':'Loading stick man\u2026');loadPose();
   raf=requestAnimationFrame(loop);
 }
@@ -633,7 +726,7 @@ $('recbtn').onclick=function(){
 };
 $('stop').onclick=function(){
   if(duel&&duel.live){endPlay();return}
-  running=false;cancelAnimationFrame(raf);stopCam();$('rec').style.display='none';
+  running=false;cancelAnimationFrame(raf);stopCam();exitFS();$('rec').style.display='none';
   render();pushScore();
 };
 
@@ -773,7 +866,7 @@ function duelRep(){if(mref)mref.update(duel.me==='h'?{hr:session}:{gr:session}).
 function endPlay(){
   if(!duel||!duel.live)return;duel.live=false;duel.fin=true;duel.mine=session;
   if(tick){clearInterval(tick);tick=null}
-  running=false;cancelAnimationFrame(raf);stopCam();$('rec').style.display='none';
+  running=false;cancelAnimationFrame(raf);stopCam();exitFS();$('rec').style.display='none';
   mref.update(duel.me==='h'?{hr:session,hd:true}:{gr:session,gd:true}).catch(function(){});
   showDuel('⏳','Time is up!','You did '+session+'. Waiting for your opponent to finish…');
   render();pushScore();
@@ -796,9 +889,11 @@ function afterDb(){
   renderDuel();
   db.collection('payments').where('uid','==',myId).onSnapshot(function(s){
     PAYS=s.docs.map(function(d){var x=d.data();return{utr:String(x.utr||d.id),status:String(x.status||''),until:Number(x.until)||0,t:Number(x.t)||0}}).sort(function(a,b){return b.t-a.t});
-    var top=0;PAYS.forEach(function(p){if(p.status==='approved'&&p.until>top)top=p.until});
-    if(P&&top>(P.subUntil||0)){P.subUntil=top;saveLocal();render();renderDuel();pushScore();$('pay').style.display='none'}
     renderPays();
+  },function(){});
+  db.doc('subs/'+myId).onSnapshot(function(sn){
+    var u=sn.exists?(Number(sn.data().until)||0):0;
+    if(P&&P.subUntil!==u){P.subUntil=u;saveLocal();render();renderDuel();pushScore();if(u>Date.now())$('pay').style.display='none'}
   },function(){});
   db.collection('scores').where('wk','==',wkKey()).limit(100).onSnapshot(function(s){
     FIN=s.docs.map(function(d){var x=d.data();return{id:d.id,name:String(x.name||'Anonymous'),wr:Number(x.wr)||0,pro:x.pro===true}}).filter(function(r){return r.pro&&r.wr>0}).sort(function(a,b){return b.wr-a.wr});
@@ -819,7 +914,7 @@ function afterDb(){
 
 /* ---------- Boot ---------- */
 /* ---------- Admin (owner only) ---------- */
-var PENDING=[];
+var PENDING=[],SUBS={};
 function renderPending(){
   var box=$('apay');if(!box)return;box.textContent='';
   var n=PENDING.length;
@@ -842,10 +937,10 @@ async function payDecide(doc,ok){
   var x=doc.data();$('acount').textContent='Saving\u2026';
   try{
     if(ok){
-      var cur=0;try{var ms=await db.doc('members/'+x.uid).get();if(ms.exists)cur=Number(ms.data().subUntil)||0}catch(e){}
+      var cur=0;try{var ms=await db.doc('subs/'+x.uid).get();if(ms.exists)cur=Number(ms.data().until)||0}catch(e){}
       var until=Math.max(Date.now(),cur)+30*DAY;
+      await db.doc('subs/'+x.uid).set({until:until,updated:Date.now()});
       await db.doc('payments/'+doc.id).update({status:'approved',until:until,decided:Date.now()});
-      try{await db.doc('members/'+x.uid).set({subUntil:until},{merge:true})}catch(e){}
     }else await db.doc('payments/'+doc.id).update({status:'rejected',decided:Date.now()});
     $('acount').textContent=ok?'Approved.':'Rejected.';
   }catch(e){$('acount').textContent='Could not update: '+(e.code||e.message)}
@@ -856,10 +951,11 @@ async function initAdmin(){
     try{await d.collection('members').limit(1).get()}catch(pe){$('pemail').textContent+=' \u00b7 admin check: '+(pe.code||pe.message);return}
     $('adminbtn').style.display='block';
     d.collection('payments').where('status','==','pending').onSnapshot(function(s){PENDING=s.docs;renderPending()},function(){});
+    d.collection('subs').onSnapshot(function(s){SUBS={};s.docs.forEach(function(x){SUBS[x.id]=Number(x.data().until)||0})},function(){});
     $('adminbtn').onclick=function(){
       $('admin').style.display='block';$('acount').textContent='Loading…';
       d.collection('members').get().then(function(s){
-        var rows=s.docs.map(function(x){return x.data()}).sort(function(a,b){return (b.joined||0)-(a.joined||0)});
+        var rows=s.docs.map(function(x){var o=x.data();o._id=x.id;return o}).sort(function(a,b){return (b.joined||0)-(a.joined||0)});
         $('acount').textContent=rows.length+' member'+(rows.length===1?'':'s');
         var box=$('alist');box.textContent='';
         rows.forEach(function(m){
@@ -868,7 +964,7 @@ async function initAdmin(){
           var i=document.createElement('div');i.className='mut';
           i.textContent=(m.h||'?')+' cm · '+(m.w||'?')+' kg · goal '+(m.goal||'?')+'/day';
           var t=document.createElement('div');t.className='mut';
-          t.textContent=(Number(m.total)||0)+' pushups · 🏆 '+(Number(m.trophies)||0)+' · '+((m.subUntil||0)>Date.now()?'⭐ Pro':'Free');
+          t.textContent=(Number(m.total)||0)+' pushups · 🏆 '+(Number(m.trophies)||0)+' · '+((SUBS[m._id]||0)>Date.now()?'⭐ Pro until '+new Date(SUBS[m._id]).toLocaleDateString():'Free');
           var j=document.createElement('div');j.className='mut';
           j.textContent='Joined '+(m.joined?new Date(m.joined).toLocaleDateString():'?')+' · last seen '+(m.last?new Date(m.last).toLocaleString():'?');
           c.appendChild(n);c.appendChild(i);c.appendChild(t);c.appendChild(j);box.appendChild(c);
