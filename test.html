@@ -91,6 +91,43 @@ nav .t{width:58px;font-size:.72rem;padding:6px 2px}
 #bigc{position:absolute;left:0;right:0;bottom:26px;text-align:center;font-size:64px;font-weight:900;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.7);pointer-events:none}
 #plus{position:absolute;top:34%;right:16%;font-size:54px;font-weight:900;color:#2cff7a;text-shadow:0 0 14px rgba(44,255,122,.8);opacity:0;pointer-events:none}
 #plus.go{animation:plusUp .8s ease-out}
+#dhud{position:absolute;top:calc(env(safe-area-inset-top,0px) + 6px);left:8px;right:8px;z-index:6;display:none;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 6px;padding:8px 10px 10px;border-radius:18px;background:rgba(6,10,22,.62);color:#fff}
+#dhud .dh-side{width:62px;text-align:center}
+#dhud .dav{width:40px;height:40px;font-size:18px;margin-bottom:2px}
+#dhud .dnm{font-size:.66rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dhud .dnum{font-size:2.3rem;font-weight:900;line-height:1;min-width:48px;text-align:center}
+#dmc{color:#60a5fa}#doc{color:#f87171}
+#dhud .dmid{text-align:center}#dhud .dmid small{display:block;font-size:.6rem;letter-spacing:.1em;opacity:.8}#dhud .dmid b{font-size:1.1rem}
+.dbarw{flex-basis:100%;height:10px;border-radius:8px;background:#ef4444;overflow:hidden}
+.dbarw i{display:block;height:100%;width:50%;background:#3b82f6;transition:width .25s ease}
+.dpop{animation:dpop .35s ease}
+@keyframes dpop{50%{transform:scale(1.35)}}
+#dop1{position:absolute;right:78px;top:8px;color:#f87171;font-weight:900;font-size:1.2rem;opacity:0}
+#dop1.go{animation:dplus .8s ease-out}
+@keyframes dplus{0%{opacity:0;transform:translateY(8px)}30%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
+#dcd{position:absolute;inset:0;z-index:7;display:none;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.8);background:rgba(0,0,0,.25)}
+#dcdn{font-size:min(34vw,170px);font-weight:900;line-height:1}
+#dcdn.tick{animation:dtick .9s ease-out}
+@keyframes dtick{0%{transform:scale(1.6);opacity:0}30%{transform:scale(1);opacity:1}100%{opacity:.9}}
+#dcdt{font-size:1.15rem;font-weight:700;margin-top:6px;padding:6px 14px;border-radius:12px;background:rgba(0,0,0,.45)}
+#rec.duelmode .row{display:none}
+#rec.duelmode .formtag{top:calc(env(safe-area-inset-top,0px) + 128px)}
+#rec.duelmode #fitbtn,#rec.duelmode #dbg{top:calc(env(safe-area-inset-top,0px) + 170px)}
+#dov{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#1b2a52,#060a16);color:#fff;text-align:center}
+#fw{position:absolute;inset:0;width:100%;height:100%}
+#dov .dbox{position:relative;z-index:2;width:min(92%,380px);padding:22px 18px;border-radius:22px;background:rgba(10,16,34,.72);border:1px solid rgba(255,255,255,.12)}
+#dres-ico{font-size:64px;line-height:1}
+#dres-t{margin:8px 0 14px;font-size:1.5rem;color:#fff}
+.dvs{display:flex;align-items:flex-start;justify-content:space-around;gap:6px}
+.dpl{flex:1;min-width:0}
+.dav{width:56px;height:56px;border-radius:50%;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;background:#1d4ed8;border:3px solid #60a5fa;color:#fff}
+.dav.op{background:#b91c1c;border-color:#f87171}
+.dpl b{display:block;font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc{font-size:2.6rem;font-weight:900}
+.dpl:first-child .rc{color:#60a5fa}.dpl:last-child .rc{color:#f87171}
+.dvx{align-self:center;font-weight:900;font-size:1.2rem;opacity:.7}
+#dres-s{margin:14px 0;color:#cbd5e1;font-size:.95rem}
+.dbtns{display:flex;gap:10px}
 @keyframes plusUp{0%{opacity:0;transform:translateY(16px) scale(.6)}25%{opacity:1;transform:translateY(0) scale(1.15)}100%{opacity:0;transform:translateY(-34px) scale(1)}}
 #rec{background:#000;overflow:hidden;padding:0}
 #rec>.v{position:absolute;inset:0;padding:0;margin:0;max-width:none}
@@ -322,8 +359,33 @@ nav{border-radius:22px 22px 0 0}
   <button class="sec" id="dclose">Leave</button>
 </div></div>
 
+<div id="dov">
+  <canvas id="fw"></canvas>
+  <div class="dbox">
+    <div id="dres-ico"></div>
+    <h1 id="dres-t"></h1>
+    <div class="dvs">
+      <div class="dpl"><div class="dav" id="rav1"></div><b id="rn1"></b><div class="rc" id="rc1">0</div></div>
+      <div class="dvx">VS</div>
+      <div class="dpl"><div class="dav op" id="rav2"></div><b id="rn2"></b><div class="rc" id="rc2">0</div></div>
+    </div>
+    <div id="dres-s"></div>
+    <div class="dbtns" id="dbtns"><button id="dagain">⚔️ Play again</button><button class="sec" id="dxclose">Close</button></div>
+  </div>
+</div>
+
 <!-- Recording -->
 <div class="full" id="rec" style="display:none"><div class="v on">
+  <div id="dhud">
+    <div class="dh-side"><div class="dav" id="dmav"></div><div class="dnm" id="dmn"></div></div>
+    <div class="dnum" id="dmc">0</div>
+    <div class="dmid"><small>TIME</small><b id="dtm">60s</b></div>
+    <div class="dnum" id="doc">0</div>
+    <div class="dh-side"><div class="dav op" id="doav"></div><div class="dnm" id="don"></div></div>
+    <div class="dbarw"><i id="dbl"></i></div>
+    <div id="dop1">+1</div>
+  </div>
+  <div id="dcd"><div id="dcdn"></div><div id="dcdt"></div></div>
   <div class="row"><b>Recording</b><span class="mut" id="rg"></span></div>
   <button id="fitbtn" type="button">🔍 Fill screen</button>
   <div class="vid" style="margin:10px 0"><video id="v" playsinline muted></video><canvas id="pose"></canvas><div class="formtag" id="formtag"></div><div id="bigc">0</div><div id="plus">+1</div><div id="dbg"></div></div>
@@ -618,7 +680,7 @@ function poseFrame(v,ts){
   var armsOk=Math.min(ls.v,rs.v,le.v,re.v,lw.v,rw.v)>=0.5,hipsOk=Math.min(lh.v,rh.v)>=0.4;
   var sw=Math.hypot(ls.x-rs.x,ls.y-rs.y),okw=sw>W2*0.05;
   var msy=(ls.y+rs.y)/2,torso=okw?Math.abs((lh.y+rh.y)/2-msy)/sw:9,wrr=okw?((lw.y+rw.y)/2-msy)/sw:0;
-  var strict=armsOk&&hipsOk&&torso<=TORSO_MAX&&wrr>=WRIST_MIN;
+  var strictBase=armsOk&&hipsOk&&torso<=TORSO_MAX&&wrr>=WRIST_MIN;
   var e=0;
   if(armsOk){
     var e1=WL?ang3(WL[11],WL[13],WL[15]):ang(ls,le,lw),e2=WL?ang3(WL[12],WL[14],WL[16]):ang(rs,re,rw),ea=(e1+e2)/2;
@@ -629,6 +691,7 @@ function poseFrame(v,ts){
     var md=function(i,j){return{x:(WL[i].x+WL[j].x)/2,y:(WL[i].y+WL[j].y)/2,z:(WL[i].z+WL[j].z)/2}};
     bad=ang3(md(11,12),md(23,24),md(25,26))<BODY_MIN3;
   }
+  var strict=strictBase&&!bad;
   var active=pst>0||strict,col=!armsOk?'#cbd5e1':(active?((bad&&pst===2)?'#ff4d4f':'#2cff7a'):'#e5e7eb');
   var lwid=Math.max(5,W2/75);
   pcx.lineCap='round';pcx.lineJoin='round';pcx.lineWidth=lwid;pcx.strokeStyle=col;pcx.shadowColor=col;pcx.shadowBlur=14;
@@ -641,11 +704,11 @@ function poseFrame(v,ts){
   var dep=(pst>0&&topE>0&&armsOk)?depthOf(e,wrr):0;
   if(armsOk)drawDepth(pcx,W2,H2,Math.min(1,dep/1.5),col,1/1.5);
   if(!armsOk)setForm('','Get your arms, shoulders and hips in view');
+  else if(bad&&(pst>0||strictBase))setForm('bad','\u26a0 Keep your body straight (no sagging or piking)');
   else if(pst===0&&!strict)setForm('','Get into push-up position facing the camera');
-  else if(bad&&pst===2)setForm('bad','\u26a0 Fix your form: '+why);
   else setForm('ok','\u2705 Good form');
   if(pst===2&&armsOk){fg++;if(bad){fb++;fmsg=why}}
-  repLogic(strict,armsOk,e,wrr,bad,why,ts);
+  repLogic(strict,armsOk&&hipsOk&&torso<=1.3,e,wrr,bad,why,ts);
   dbg('elbow '+(armsOk?Math.round(e):'-')+'\u00b0 torso '+torso.toFixed(2)+' wrist '+wrr.toFixed(2)+' depth '+dep.toFixed(2)+' state '+pst);
 }
 
@@ -653,7 +716,7 @@ function poseFrame(v,ts){
 var W=64,H=48,cv=document.createElement('canvas');cv.width=W;cv.height=H;
 var cx=cv.getContext('2d',{willReadFrequently:true});
 var running=false,prev=null,pos=0,base=0,raf=0,lastT=0,ph=0,hi=0,lo=0,t0=0,sm=0;
-var MIN_DEPTH=3.0,MIN_MS=700,MAX_MS=8000;
+var MIN_DEPTH=3.0,MIN_MS=800,MAX_MS=8000;
 function say(t,c){var m=$('msg');m.textContent=t;m.className='msg '+(c||'')}
 function loop(ts){
   if(!running)return;raf=requestAnimationFrame(loop);
@@ -676,6 +739,7 @@ function loop(ts){
 }
 function popRep(){var b=$('bigc');if(b)b.textContent=session;var p=$('plus');if(p){p.classList.remove('go');void p.offsetWidth;p.classList.add('go')}}
 function registerRep(){
+  if(duel&&duel.pre)return;
         session++;total++;if(session>best)best=session;popRep();
         var k=dkey(),before=days[k]||0;days[k]=before+1;bumpWeek();
         var cEl=$('count');cEl.textContent=session;cEl.classList.remove('pop');void cEl.offsetWidth;cEl.classList.add('pop');if(ls('pu_vib')!=='0'&&navigator.vibrate)try{navigator.vibrate(40)}catch(e){}
@@ -685,36 +749,41 @@ function registerRep(){
 }
 /* ---- Pose-based rep counter: counts ONLY when a body is seen in push-up position ---- */
 var pst=0,pup=0,pmin=180,pt0=0,smE=null;
-var UP_A=135,DROP_E=32,DROP_W=0.30,topE=0,topW=0,peak=0,aE=0,aW=0;
-function depthOf(e,w){
-  var d=(topE-e)/DROP_E;
-  if(topW>0.3){var d2=(topW-w)/(topW*DROP_W);if(d2>d)d=d2}
-  return d<0?0:d;
+var UP_A=135,DROP_E=42,DROP_W=0.38,topE=0,topW=0,peak=0,aE=0,aW=0,deepF=0,lost=0;
+function depthParts(e,w){
+  var de=(topE-e)/DROP_E,dw=topW>0.3?(topW-w)/(topW*DROP_W):de;
+  return [de<0?0:de,dw<0?0:dw];
 }
+function depthOf(e,w){var p=depthParts(e,w);return (p[0]+p[1])/2}
 function repLogic(strict,loose,e,w,bad,why,ts){
   if(pst===0){
     if(!strict||!e){if(pup>0)say('Get into push-up position facing the camera');pup=0;aE=0;aW=0;return}
     if(e>UP_A){
       pup++;aE+=e;aW+=w;
-      if(pup>=5){pst=1;topE=aE/pup;topW=aW/pup;aE=0;aW=0;say('\u2705 Ready. Start your push-ups!')}
+      if(pup>=5){pst=1;topE=aE/pup;topW=aW/pup;aE=0;aW=0;lost=0;say('\u2705 Ready. Start your push-ups!')}
     }else{pup=0;aE=0;aW=0}
     return;
   }
-  if(!loose){pst=0;pup=0;say('Get into push-up position facing the camera');return}
-  var d=depthOf(e,w);
   if(pst===1){
-    if(!strict){pst=0;pup=0;return}
-    if(d<0.2){topE=topE*0.9+e*0.1;topW=topW*0.9+w*0.1}
-    else if(d>=0.4){pst=2;peak=d;pt0=ts;fb=0;fg=0;fmsg=''}
+    if(!strict){if(++lost>6){pst=0;pup=0;lost=0;say('Get into push-up position facing the camera')}return}
+    lost=0;
+    var d1=depthOf(e,w);
+    if(d1<0.2){topE=topE*0.9+e*0.1;topW=topW*0.9+w*0.1}
+    else if(d1>=0.4){pst=2;peak=d1;deepF=0;pt0=ts;fb=0;fg=0;fmsg='';lost=0}
     return;
   }
+  /* a rep is in progress: the body must stay in plank position */
+  if(!loose){if(++lost>8){pst=0;pup=0;lost=0;say('\u274c Not counted: stay in plank position','bad')}return}
+  lost=0;
+  var p=depthParts(e,w),d=(p[0]+p[1])/2;
   if(d>peak)peak=d;
+  if(d>=1&&Math.min(p[0],p[1])>=0.6)deepF++;
   if(d<=0.25){
     var dur=ts-pt0;pst=1;
-    if(peak<1)say('\u274c Not counted: go lower','bad');
+    if(deepF<2)say('\u274c Not counted: half rep, go lower','bad');
     else if(dur<MIN_MS)say('\u274c Not counted: too fast, slow down','bad');
     else if(dur>MAX_MS)say('\u274c Not counted: too slow','bad');
-    else if(fg>=3&&fb/fg>0.5)say('\u274c Not counted: '+(fmsg||'keep your body straight'),'bad');
+    else if(fg>=3&&fb/fg>0.35)say('\u274c Not counted: '+(fmsg||'keep your body straight'),'bad');
     else registerRep();
   }else if(ts-pt0>MAX_MS){pst=0;pup=0}
 }
@@ -738,16 +807,20 @@ async function openRec(){
   enterFS();$('rec').style.display='block';session=0;$('count').textContent='0';$('bigc').textContent='0';dbg('');say('Starting camera…');
   $('rg').textContent='Today '+(days[dkey()]||0)+' / '+P.goal;
   if(!(await startCam())){say('Camera blocked. Allow it in Chrome (lock icon > Permissions) and try again.','bad');return}
-  MIR=(facing==='user');$('v').classList.toggle('mir',MIR);$('rec').classList.remove('fill');$('fitbtn').textContent='\ud83d\udd0d Fill screen';prev=null;pos=0;base=0;ph=0;hi=0;lo=0;sm=0;fb=0;fg=0;fmsg='';pst=0;pup=0;smE=null;poseOff=false;running=true;say(pose?'Get into push-up position facing the camera':'Loading body tracking\u2026');
+  MIR=(facing==='user');$('v').classList.toggle('mir',MIR);$('rec').classList.remove('fill');$('fitbtn').textContent='\ud83d\udd0d Fill screen';prev=null;pos=0;base=0;ph=0;hi=0;lo=0;sm=0;fb=0;fg=0;fmsg='';pst=0;pup=0;smE=null;lost=0;deepF=0;poseOff=false;running=true;say(pose?'Get into push-up position facing the camera':'Loading body tracking\u2026');
   pcv=$('pose');pcx=pcv.getContext('2d');setForm('',pose?'Get your whole body in view':'Loading stick man\u2026');loadPose();
   raf=requestAnimationFrame(loop);
 }
 $('recbtn').onclick=function(){
+  if(duel&&(duel.pre||duel.live||duel.fin))return;
   if(!access())return openPay('Your free trial has ended.');
   openRec();
 };
 $('stop').onclick=function(){
-  if(duel&&duel.live){endPlay();return}
+  if(duel&&(duel.live||duel.pre)){
+    if(!confirm(duel.live?'Leave the duel? Leaving counts as a loss.':'Leave the duel before it starts?'))return;
+    forfeit();return;
+  }
   running=false;cancelAnimationFrame(raf);stopCam();exitFS();$('rec').style.display='none';
   render();pushScore();
 };
@@ -790,22 +863,107 @@ $('fgo').onclick=function(){tab('glob')};
 setInterval(renderFinale,60000);
 
 /* ---------- 1v1 duels ---------- */
-var D=jp(ls('pu_duel'),{t:0,w:0,l:0,ap:[]}),duel=null,mref=null,munsub=null,tick=null;
-var WIN=30,LOSS=20,DUR=60;
+var D=jp(ls('pu_duel'),{t:0,w:0,l:0,ap:[]}),duel=null,mref=null,munsub=null,tick=null,fwOn=false,fwRaf=0;
+var WIN=30,LOSS=20,DUR=60,PREP=10;
 function saveD(){ls('pu_duel',JSON.stringify(D))}
 function isPro(){return !!P}
 function dmsg(t){$('dmsg').textContent=t}
+function avOf(av,name){return av||String(name||'?').charAt(0).toUpperCase()}
 function renderDuel(){
-  $('dtro').textContent=D.t;$('dwl').textContent=D.w+' W · '+D.l+' L';
+  $('dtro').textContent=D.t;$('dwl').textContent=D.w+' W \u00b7 '+D.l+' L';
   var p=isPro();$('dlock').style.display=p?'none':'block';$('dpro').style.display=p?'block':'none';
 }
 function showDuel(ico,t,s,sc){$('duel').style.display='block';$('dico').textContent=ico;$('dt').textContent=t;$('dsb').textContent=s||'';$('dscore').textContent=sc||''}
 $('dsub').onclick=function(){openPay('1v1 duels need PushUp Pro.')};
+
+/* ----- fireworks (shown when you win) ----- */
+function stopFW(){fwOn=false;cancelAnimationFrame(fwRaf);var c=$('fw');if(c)c.getContext('2d').clearRect(0,0,c.width,c.height)}
+function startFW(){
+  stopFW();
+  var c=$('fw'),x=c.getContext('2d');c.width=window.innerWidth;c.height=window.innerHeight;
+  var parts=[],rk=[],next=0;fwOn=true;
+  function burst(px,py){var h=Math.random()*360,n=48+Math.floor(Math.random()*24);for(var i=0;i<n;i++){var a=6.2832*i/n,sp=1.2+Math.random()*3.6;parts.push({x:px,y:py,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:1,h:h+Math.random()*50,s:1.5+Math.random()*2})}}
+  function fr(t){
+    if(!fwOn)return;fwRaf=requestAnimationFrame(fr);
+    x.globalCompositeOperation='source-over';x.fillStyle='rgba(6,10,22,.22)';x.fillRect(0,0,c.width,c.height);
+    if(t>next){next=t+260+Math.random()*420;rk.push({x:c.width*(.12+Math.random()*.76),y:c.height+10,vy:-(6+Math.random()*3.5),ty:c.height*(.12+Math.random()*.38)})}
+    x.globalCompositeOperation='lighter';
+    for(var i=rk.length-1;i>=0;i--){var r=rk[i];r.y+=r.vy;x.fillStyle='rgba(255,230,160,.9)';x.fillRect(r.x-1.5,r.y,3,10);if(r.y<=r.ty){burst(r.x,r.y);rk.splice(i,1)}}
+    for(var j=parts.length-1;j>=0;j--){var p=parts[j];p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.985;p.vy*=.985;p.l-=.011;if(p.l<=0){parts.splice(j,1);continue}x.fillStyle='hsla('+p.h+',100%,62%,'+p.l+')';x.beginPath();x.arc(p.x,p.y,p.s,0,6.2832);x.fill()}
+  }
+  x.fillStyle='#060a16';x.fillRect(0,0,c.width,c.height);
+  fwRaf=requestAnimationFrame(fr);
+}
+
+/* ----- live scoreboard on the camera screen ----- */
+function pulse(el){el.classList.remove('dpop');void el.offsetWidth;el.classList.add('dpop')}
+function popOpp(){var p=$('dop1');p.classList.remove('go');void p.offsetWidth;p.classList.add('go')}
+function oppInfo(){
+  var m=duel.m||{},me=duel.me==='h';
+  return {name:String(me?(m.gn||'Opponent'):(m.hn||'Opponent')),av:me?m.ga:m.ha,reps:Number(me?m.gr:m.hr)||0};
+}
+function renderHud(){
+  var d=duel;if(!d)return;
+  var o=oppInfo(),a=(d.fin&&d.mine!=null)?d.mine:session;
+  $('dmn').textContent=dn();$('dmav').textContent=avOf(P&&P.av,dn());
+  $('don').textContent=o.name;$('doav').textContent=avOf(o.av,o.name);
+  var ca=$('dmc'),cb=$('doc');
+  if(ca.textContent!==String(a)){ca.textContent=a;pulse(ca)}
+  if(cb.textContent!==String(o.reps)){cb.textContent=o.reps;pulse(cb);if(o.reps>(d.lastOpp||0))popOpp()}
+  d.lastOpp=o.reps;
+  var tot=a+o.reps;$('dbl').style.width=(tot?Math.round(a/tot*100):50)+'%';
+  if(d.live)$('dtm').textContent=Math.max(0,Math.ceil((d.end-Date.now())/1000))+'s';
+  else if(d.pre)$('dtm').textContent='READY';
+  if(d.ovMode==='wait'){$('rc1').textContent=a;$('rc2').textContent=o.reps}
+}
+function setCd(t){
+  var c=$('dcd'),n=$('dcdn');c.style.display='flex';n.textContent=t;
+  n.classList.remove('tick');void n.offsetWidth;n.classList.add('tick');
+  $('dcdt').textContent=(t==='GO!')?'':(typeof t==='number'&&t>3?'Get into push-up position':'Get ready!');
+}
+function hideCd(){$('dcd').style.display='none'}
+function hideDuelUI(){
+  $('dov').style.display='none';stopFW();hideCd();
+  $('dhud').style.display='none';$('rec').classList.remove('duelmode');$('stop').textContent='Stop';
+}
+function stopPlayUI(){
+  if(tick){clearInterval(tick);tick=null}
+  running=false;cancelAnimationFrame(raf);stopCam();exitFS();
+  $('rec').style.display='none';hideCd();$('dhud').style.display='none';$('rec').classList.remove('duelmode');$('stop').textContent='Stop';
+}
+
+/* ----- result / waiting screen ----- */
+function fillOv(a,b){
+  var o=oppInfo();
+  $('rav1').textContent=avOf(P&&P.av,dn());$('rn1').textContent=dn();$('rc1').textContent=a;
+  $('rav2').textContent=avOf(o.av,o.name);$('rn2').textContent=o.name;$('rc2').textContent=b;
+}
+function showWait(){
+  var d=duel;d.ovMode='wait';$('dov').style.display='flex';$('dov').className='';stopFW();
+  fillOv(d.mine,oppInfo().reps);
+  $('dres-ico').textContent='\u23f3';$('dres-t').textContent="Time's up!";
+  $('dres-s').textContent='Waiting for your opponent to finish\u2026';$('dbtns').style.display='none';
+}
+function showResult(kind,a,b,delta,note){
+  duel.ovMode='result';var o=$('dov');o.style.display='flex';
+  var win=(kind==='win'||kind==='oppleft');o.className=win?'win':'';
+  fillOv(a,b);
+  var map={win:['\ud83c\udfc6','YOU WON!'],oppleft:['\ud83c\udfc6','Opponent left. You win!'],lose:['\ud83d\ude24','You lost'],draw:['\ud83e\udd1d','Draw'],left:['\ud83d\udeaa','You left the duel'],cancel:['\u26a0\ufe0f','Match cancelled']}[kind];
+  $('dres-ico').textContent=map[0];$('dres-t').textContent=map[1];
+  var t=note||'';
+  if(kind!=='cancel')t+=(t?' \u00b7 ':'')+(delta?((delta>0?'+':'')+delta+' \ud83c\udfc6 \u00b7 '):'')+'Total '+D.t;
+  $('dres-s').textContent=t;$('dbtns').style.display='flex';
+  if(win){startFW();try{if(navigator.vibrate)navigator.vibrate([80,60,80,60,200])}catch(e){}}else stopFW();
+}
+$('dxclose').onclick=function(){$('dclose').onclick()};
+$('dagain').onclick=function(){$('dclose').onclick();setTimeout(findMatch,80)};
+
 $('dclose').onclick=function(){
   if(tick){clearInterval(tick);tick=null}
+  if(duel){clearInterval(duel.hbi);clearInterval(duel.wd)}
   if(munsub){munsub();munsub=null}
   if(duel&&duel.me==='h'&&!duel.started&&mref)mref.update({status:'cancel'}).catch(function(){});
-  duel=null;mref=null;$('duel').style.display='none';renderDuel();
+  duel=null;mref=null;$('duel').style.display='none';hideDuelUI();renderDuel();
 };
 function mkcode(){var c='',a='ABCDEFGHJKLMNPQRSTUVWXYZ';for(var i=0;i<6;i++)c+=a[Math.floor(Math.random()*a.length)];return c}
 function leaveDuel(){$('dclose').onclick()}
@@ -813,9 +971,14 @@ async function openMatches(){
   var s=await db.collection('matches').where('status','==','open').limit(20).get();
   return s.docs.map(function(d){var x=d.data();x.id=d.id;return x}).filter(function(x){return x.host!==myId&&Date.now()-(x.t||0)<90000});
 }
+async function ensureCam(){
+  try{var st=await navigator.mediaDevices.getUserMedia({video:true});st.getTracks().forEach(function(t){t.stop()});return true}catch(e){return false}
+}
 async function findMatch(){
   if(!db)return dmsg('Duels need the shared service, which is unavailable here.');
   if(duel)return;
+  if(!(await ensureCam()))return dmsg('Allow the camera first. Duels need it to count your pushups.');
+  loadPose();
   dmsg('Searching for an opponent\u2026');$('dclose').textContent='Leave';
   try{
     var list=await openMatches();list.sort(function(a,b){return (a.c||0)-(b.c||0)});
@@ -825,7 +988,7 @@ async function findMatch(){
 }
 async function hostMatch(){
   var c=mkcode(),now=Date.now();mref=db.doc('matches/'+c);
-  try{await mref.set({host:myId,hn:dn(),guest:'',gn:'',status:'open',hr:0,gr:0,hd:false,gd:false,t:now,c:now})}
+  try{await mref.set({host:myId,hn:dn(),ha:(P&&P.av)||'',guest:'',gn:'',ga:'',status:'open',hr:0,gr:0,hd:false,gd:false,t:now,c:now})}
   catch(e){mref=null;return dmsg('Could not start matchmaking (you may need edit access).')}
   var d=duel={code:c,me:'h',live:false,c0:now};watch();
   showDuel('\ud83d\udd0d','Finding an opponent\u2026','You will be matched automatically as soon as another player searches.');
@@ -852,7 +1015,7 @@ async function joinMatch(c){
   try{
     var r=db.doc('matches/'+c),s=await r.get(),m=s.exists?s.data():null;
     if(!m||m.status!=='open'||m.host===myId)return false;
-    await r.update({guest:myId,gn:dn(),status:'ready'});
+    await r.update({guest:myId,gn:dn(),ga:(P&&P.av)||'',status:'ready'});
     var s2=await r.get();if(!s2.exists||s2.data().guest!==myId)return false;
     mref=r;var d=duel={code:c,me:'g',live:false};watch();
     showDuel('\u2705','Opponent found!','Waiting for the match to start\u2026');
@@ -861,61 +1024,120 @@ async function joinMatch(c){
   }catch(e){return false}
 }
 $('dfind').onclick=findMatch;
+
 function watch(){
   if(munsub)munsub();
   munsub=mref.onSnapshot(function(s){
     if(!s.exists||!duel)return;var m=s.data();duel.m=m;
     if(duel.me==='g'&&m.guest&&m.guest!==myId&&!duel.cd){leaveDuel();dmsg('Match taken. Tap Find opponent to try again.');return}
     if(m.status==='ready'&&duel.me==='h'&&!duel.started){duel.started=1;mref.update({status:'live'}).catch(function(){})}
-    if(m.status==='live'&&!duel.cd){duel.started=1;duel.cd=1;countdown(duel.me==='h'?m.gn:m.hn)}
+    if(m.status==='live'&&!duel.cd){duel.started=1;duel.cd=1;countdown()}
+    var other=duel.me==='h'?'g':'h',ohb=duel.me==='h'?m.ghb:m.hhb;
+    if(ohb!==duel.lastHb){duel.lastHb=ohb;duel.lastSeen=Date.now()}
+    if(m.left===other&&!duel.done){oppQuit();return}
+    renderHud();
     if(m.hd&&m.gd&&duel.fin)finish(m);
   },function(){});
 }
-function countdown(opp){
-  var n=5,d=duel;
-  showDuel('⚔️','vs '+String(opp||'Opponent'),'Get in position. Starting in '+n+'…');
-  var iv=setInterval(function(){
-    if(duel!==d){clearInterval(iv);return}
-    n--;if(n<=0){clearInterval(iv);startPlay()}else showDuel('⚔️','vs '+String(opp||'Opponent'),'Get in position. Starting in '+n+'…');
+
+/* ----- keep-alive: if the other player disappears we notice within ~12 seconds ----- */
+function startHeartbeat(){
+  var d=duel;
+  function beat(){if(duel!==d||!mref)return;mref.update(d.me==='h'?{hhb:Date.now()}:{ghb:Date.now()}).catch(function(){})}
+  beat();d.hbi=setInterval(beat,2000);
+  d.wd=setInterval(function(){
+    if(duel!==d||d.done)return;
+    if((d.pre||d.live||(d.fin&&!d.done))&&Date.now()-d.lastSeen>12000)oppQuit();
   },1000);
 }
-function startPlay(){
-  duel.live=true;duel.end=Date.now()+DUR*1000;
+
+function countdown(){
+  var d=duel;d.pre=true;d.lastSeen=Date.now();d.lastOpp=0;
+  startHeartbeat();loadPose();
+  var endAt=Date.now()+PREP*1000;
+  $('duel').style.display='none';
+  $('rec').classList.add('duelmode');$('dhud').style.display='flex';$('stop').textContent='Leave duel';
   openRec().then(function(){
-    if(!duel)return;
-    if(!running){endPlay();return}
-    tick=setInterval(function(){
-      if(!duel){clearInterval(tick);return}
-      var left=Math.max(0,Math.ceil((duel.end-Date.now())/1000)),m=duel.m||{};
-      var opp=duel.me==='h'?m.gr:m.hr,on=duel.me==='h'?(m.gn||'Opp'):(m.hn||'Opp');
-      $('rg').textContent='⏱ '+left+'s · You '+session+' · '+on+' '+(opp||0);
-      if(left<=0)endPlay();
-    },250);
+    if(duel!==d||d.done)return;
+    if(!running){forfeit();dmsg('Camera is needed for duels. Allow it and try again.');return}
+    renderHud();
   });
+  setCd(PREP);renderHud();
+  var iv=setInterval(function(){
+    if(duel!==d||d.done){clearInterval(iv);hideCd();return}
+    var left=Math.ceil((endAt-Date.now())/1000);
+    if(left>0){if(Number($('dcdn').textContent)!==left)setCd(left)}
+    else{
+      if(!running){
+        if(Date.now()-endAt>6000){clearInterval(iv);forfeit();dmsg('The camera did not start. Try again.');return}
+        $('dcdn').textContent='\u2026';return;
+      }
+      clearInterval(iv);setCd('GO!');setTimeout(function(){if(duel===d)hideCd()},800);startPlay();
+    }
+    renderHud();
+  },250);
 }
-function duelRep(){if(mref)mref.update(duel.me==='h'?{hr:session}:{gr:session}).catch(function(){})}
+function startPlay(){
+  var d=duel;d.pre=false;d.live=true;d.end=Date.now()+DUR*1000;session=0;$('bigc').textContent='0';$('count').textContent='0';
+  renderHud();
+  tick=setInterval(function(){
+    if(!duel){clearInterval(tick);return}
+    renderHud();
+    if(Math.ceil((duel.end-Date.now())/1000)<=0)endPlay();
+  },250);
+}
+function duelRep(){if(mref)mref.update(duel.me==='h'?{hr:session}:{gr:session}).catch(function(){});renderHud()}
+
+/* time is up */
 function endPlay(){
   if(!duel||!duel.live)return;duel.live=false;duel.fin=true;duel.mine=session;
-  if(tick){clearInterval(tick);tick=null}
-  running=false;cancelAnimationFrame(raf);stopCam();exitFS();$('rec').style.display='none';
+  stopPlayUI();
   mref.update(duel.me==='h'?{hr:session,hd:true}:{gr:session,gd:true}).catch(function(){});
-  showDuel('⏳','Time is up!','You did '+session+'. Waiting for your opponent to finish…');
-  render();pushScore();
+  showWait();render();pushScore();
   var d=duel;setTimeout(function(){if(duel===d&&!d.done&&d.m)finish(d.m)},25000);
 }
-function finish(m){
-  if(!duel||duel.done)return;duel.done=true;
-  var me=duel.me,mine=duel.mine,th=me==='h'?m.gr:m.hr,d=0,ico='🤝',t='Draw';
-  if(mine>th){d=WIN;ico='🏆';t='You won!'}else if(mine<th){d=-LOSS;ico='😤';t='You lost'}
+function settle(delta){
   if(D.ap.indexOf(duel.code)<0){
     D.ap.push(duel.code);if(D.ap.length>30)D.ap.shift();
-    D.t=Math.max(0,D.t+d);if(d>0)D.w++;else if(d<0)D.l++;
+    D.t=Math.max(0,D.t+delta);if(delta>0)D.w++;else if(delta<0)D.l++;
     saveD();pushScore();renderDuel();
   }
-  if(me==='h'&&mref)mref.update({status:'done'}).catch(function(){});
-  showDuel(ico,t,(d>0?'+':'')+d+' 🏆 · Total '+D.t,mine+' : '+th);
-  $('dclose').textContent='Close';
 }
+function finish(m){
+  var d=duel;if(!d||d.done)return;d.done=true;clearInterval(d.hbi);clearInterval(d.wd);
+  var me=d.me,mine=d.mine,th=Number(me==='h'?m.gr:m.hr)||0,delta=0,kind='draw';
+  if(mine>th){delta=WIN;kind='win'}else if(mine<th){delta=-LOSS;kind='lose'}
+  settle(delta);
+  if(me==='h'&&mref)mref.update({status:'done'}).catch(function(){});
+  showResult(kind,mine,th,delta,'');
+}
+
+/* I pressed Leave / Stop */
+function forfeit(){
+  var d=duel;if(!d||d.done)return;
+  var underway=d.live,mine=session;
+  d.done=true;d.live=false;d.pre=false;clearInterval(d.hbi);clearInterval(d.wd);
+  if(mref)mref.update(d.me==='h'?{hr:mine,hd:true,left:'h',status:'done'}:{gr:mine,gd:true,left:'g',status:'done'}).catch(function(){});
+  stopPlayUI();
+  if(underway){d.mine=mine;settle(-LOSS);showResult('left',mine,oppInfo().reps,-LOSS,'Leaving counts as a loss')}
+  else{$('dclose').onclick();dmsg('You left the duel before it started. No trophies changed.')}
+}
+/* the other player left, closed the app or lost connection */
+function oppQuit(){
+  var d=duel;if(!d||d.done)return;
+  var underway=d.live||d.fin,mine=d.fin&&d.mine!=null?d.mine:session;
+  d.done=true;clearInterval(d.hbi);clearInterval(d.wd);
+  if(d.live){d.live=false;d.fin=true;d.mine=mine}
+  d.pre=false;stopPlayUI();
+  var theirs=oppInfo().reps;
+  if(underway){settle(WIN);showResult('oppleft',mine,theirs,WIN,'Your opponent left the duel')}
+  else showResult('cancel',0,0,0,'Your opponent left before the start. No trophies changed.');
+  if(d.me==='h'&&mref)mref.update({status:'done'}).catch(function(){});
+}
+/* closing the app in the middle of a duel counts as leaving (best effort; the keep-alive covers the rest) */
+window.addEventListener('pagehide',function(){
+  if(duel&&(duel.live||duel.pre)&&mref){try{mref.update(duel.me==='h'?{left:'h',hr:session}:{left:'g',gr:session})}catch(e){}}
+});
 function afterDb(){
   renderDuel();
   db.collection('payments').where('uid','==',myId).onSnapshot(function(s){
