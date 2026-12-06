@@ -135,6 +135,18 @@ nav{border-radius:22px 22px 0 0}
 .pbars i{display:block;min-height:4px;margin:3px 0;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,var(--acc),#ffb347)}
 .pbars .today i{box-shadow:0 0 12px var(--acc)}
 .dots{display:flex;gap:12px;margin:10px 0 2px}.dots button{width:38px;height:38px;border-radius:50%;padding:0;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line)}.dots button.on{box-shadow:0 0 0 3px var(--fg)}
+.ladder{position:relative;width:100%}
+.ladder svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lp{fill:none;stroke:var(--line);stroke-width:5;stroke-linecap:round;stroke-dasharray:1 9;vector-effect:non-scaling-stroke}
+.lp.on{stroke:var(--acc);stroke-dasharray:none}
+.lnode{position:absolute;width:104px;margin-left:-52px;text-align:center}
+.lnode img{display:block;margin:0 auto 2px}
+.lnode b{display:block;font-size:.82rem}
+.lnode span{display:block;font-size:.68rem;color:var(--mut)}
+.lnode.lock img{opacity:.45;filter:grayscale(1)}
+.lnode.cur img{filter:drop-shadow(0 0 8px var(--acc));animation:lpulse 2s ease-in-out infinite}
+.lnode.cur b{color:var(--acc)}
+@keyframes lpulse{50%{transform:scale(1.1)}}
 </style>
 </head>
 <body>
@@ -216,9 +228,9 @@ nav{border-radius:22px 22px 0 0}
     <div class="card" style="background:linear-gradient(135deg,#ff5a3c,#ff9f43);color:#fff;border:0">
       <div class="row"><b>👑 Sunday Grand Finale</b><span id="fcd" style="font-size:.8rem"></span></div>
       <div class="row" style="margin:12px 0;text-align:center">
-        <div style="flex:1"><div style="font-size:1.6rem">🥇</div><b>₹1,000</b></div>
-        <div style="flex:1"><div style="font-size:1.6rem">🥈</div><b>₹500</b></div>
-        <div style="flex:1"><div style="font-size:1.6rem">🥉</div><b>₹100</b></div>
+        <div style="flex:1"><div style="font-size:1.6rem">🥇</div><b>1st</b></div>
+        <div style="flex:1"><div style="font-size:1.6rem">🥈</div><b>2nd</b></div>
+        <div style="flex:1"><div style="font-size:1.6rem">🥉</div><b>3rd</b></div>
       </div>
       <div id="fme" style="font-size:.9rem"></div>
       <button id="fgo" style="background:rgba(255,255,255,.25);margin-top:10px">View standings</button>
@@ -247,7 +259,7 @@ nav{border-radius:22px 22px 0 0}
       <div class="avwrap"><div class="av" id="av"><span id="avl">A</span></div><div class="avr" id="avr">🌱</div></div>
       <div class="hname" id="pn"></div>
       <div class="htitle" id="ptitle"></div>
-      <span class="pill" id="psub"></span>
+      <span class="pill" id="psub" style="display:none"></span>
       <div class="mut" id="pd" style="margin-top:8px"></div>
       <div id="pmot" style="margin-top:6px;font-style:italic"></div>
     </div>
@@ -257,8 +269,8 @@ nav{border-radius:22px 22px 0 0}
       <div class="st"><b id="s3">0</b><span>Streak</span></div>
       <div class="st"><b id="s4">0</b><span>Active days</span></div>
     </div>
-    <div class="card"><b>📊 Progress</b> <span class="pill">PRO</span><div id="progbody"></div></div>
-    <div class="card"><b>🎨 Theme</b> <span class="pill">PRO</span><div class="dots" id="dots"></div></div>
+    <div class="card"><b>📊 Progress</b><div id="progbody"></div></div>
+    <div class="card"><b>🎨 Theme</b><div class="dots" id="dots"></div></div>
     <div class="card">
       <b>🏅 Achievements</b>
       <div class="ranks" id="badges"></div>
@@ -269,8 +281,8 @@ nav{border-radius:22px 22px 0 0}
     <div class="mut" id="phint" style="margin-bottom:8px"></div>
     <button class="sec" id="logout" style="margin-bottom:12px">Log out</button>
     <button class="sec" id="adminbtn" style="margin-bottom:12px;display:none">🔐 Admin: members</button>
-    <div class="card">
-      <b>⭐ PushUp Pro: ₹100 / month</b>
+    <div class="card" style="display:none">
+      <b>⭐ PushUp Pro</b>
       <div class="mut" id="pst" style="margin:6px 0 10px"></div>
       <button id="subbtn">Subscribe</button>
     </div>
@@ -289,7 +301,7 @@ nav{border-radius:22px 22px 0 0}
   <h1>🏆 Global leaderboard</h1>
   <div class="card">
     <b>👑 Sunday Grand Finale: this week</b>
-    <div class="mut" style="margin:4px 0">Most pushups from Monday to Sunday midnight wins. 🥇 ₹1,000 · 🥈 ₹500 · 🥉 ₹100. PushUp Pro members only.</div>
+    <div class="mut" style="margin:4px 0">Most pushups in a week wins the title. The count resets every Monday at 1 AM. Free for everyone.</div>
     <ol id="fl"><li class="mut">Loading…</li></ol>
     <div class="mut" style="margin-top:6px">Fake or edited reps mean disqualification. Prizes are paid by the organiser after checking the winners.</div>
   </div>
@@ -323,8 +335,7 @@ nav{border-radius:22px 22px 0 0}
 
 <!-- Admin (owner only) -->
 <div class="full" id="admin" style="display:none"><div class="v on" style="padding-top:24px">
-  <h1 style="font-size:1.1rem">💳 Payments to check</h1>
-  <div class="mut" id="apay" style="margin-bottom:14px">No payments waiting.</div>
+  <div id="apay" style="display:none"></div>
   <h1>👥 Members</h1>
   <div class="mut" id="acount" style="margin-bottom:10px">Loading…</div>
   <div id="alist"></div>
@@ -373,7 +384,7 @@ function dkey(t){var d=new Date(t||Date.now());return d.getFullYear()+'-'+(d.get
 var P=jp(ls('pu_profile'),null), days=jp(ls('pu_days'),{});
 var total=parseInt(ls('pu_total')||'0',10)||0, best=parseInt(ls('pu_best')||'0',10)||0, session=0, myId=null, db=null;
 function saveLocal(){ls('pu_profile',JSON.stringify(P));ls('pu_days',JSON.stringify(days));ls('pu_total',String(total));ls('pu_best',String(best))}
-function access(){return P&&(P.subUntil>Date.now()||P.trial+7*DAY>Date.now())}
+function access(){return !!P}
 function view(id){['auth','verify','onb','cam','app','duelp','globp'].forEach(function(x){$(x).className='v'+(x===id?' on':'')});$('nav').style.display=(id==='app'||id==='duelp'||id==='globp')?'flex':'none'}
 
 /* ---------- Home render ---------- */
@@ -420,13 +431,24 @@ function renderProfile(streak){
   });
 }
 function renderRanks(){
-  var box=$('ranks'),cur=rankOf(total);box.textContent='';
+  var box=$('ranks'),cur=rankOf(total),N=RANKS.length,RH=118,H=N*RH,NS='http://www.w3.org/2000/svg';
+  box.textContent='';box.className='ladder';box.style.height=H+'px';
+  function cx(i){return i%2===0?27:73}
+  function cy(i){return (N-1-i)*RH+36}
+  var svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 100 '+H);svg.setAttribute('preserveAspectRatio','none');
+  for(var i=0;i<N-1;i++){
+    var p=document.createElementNS(NS,'path'),m=(cy(i)+cy(i+1))/2;
+    p.setAttribute('d','M'+cx(i)+' '+cy(i)+' C'+cx(i)+' '+m+' '+cx(i+1)+' '+m+' '+cx(i+1)+' '+cy(i+1));
+    p.setAttribute('class','lp'+(i<cur?' on':''));svg.appendChild(p);
+  }
+  box.appendChild(svg);
   RANKS.forEach(function(r,i){
-    var d=document.createElement('div');d.className='rk'+(i<cur?' done':'')+(i===cur?' cur':'');
-    var a=document.createElement('i');a.appendChild(badgeImg(i,46));
+    var n=document.createElement('div');n.className='lnode'+(i===cur?' cur':(i<cur?' done':' lock'));
+    n.style.left=cx(i)+'%';n.style.top=(cy(i)-30)+'px';
     var b=document.createElement('b');b.textContent=r[2];
-    var c=document.createElement('span');c.textContent=r[0]+(i<=cur?'+':' pushups');
-    d.appendChild(a);d.appendChild(b);d.appendChild(c);box.appendChild(d);
+    var t=document.createElement('span');
+    t.textContent=i===cur?(RANKS[i+1]?total+' / '+RANKS[i+1][0]:'MAX RANK'):(i<cur?'Reached':r[0]+' pushups');
+    n.appendChild(badgeImg(i,60));n.appendChild(b);n.appendChild(t);box.appendChild(n);
   });
 }
 /* ---------- Leaderboard ---------- */
@@ -441,7 +463,7 @@ function renderLB(rows){
     li.appendChild(a);li.appendChild(b);li.appendChild(c);ol.appendChild(li);
   });
 }
-function localLB(){myId='me';renderLB([{id:'me',name:P?P.name:'You',total:total,pro:isPro()}]);$('lbnote').textContent='Shared leaderboard is unavailable here, showing only your score.'}
+function localLB(){myId='me';renderLB([{id:'me',name:P?P.name:'You',total:total,pro:false}]);$('lbnote').textContent='Shared leaderboard is unavailable here, showing only your score.'}
 async function initDb(){
   try{
     if(!db||!myId){localLB();return}
@@ -459,7 +481,7 @@ async function initDb(){
 var saving=false;
 async function pushScore(){
   saveLocal();if(!db||saving||!myId||!P)return;saving=true;
-  try{await db.doc('scores/'+myId).set({name:dn(),total:total,best:best,trophies:D.t,w:D.w,l:D.l,wk:wkKey(),wr:weekReps(),pro:isPro(),updated:Date.now()});$('lbnote').textContent=''}
+  try{await db.doc('scores/'+myId).set({name:dn(),total:total,best:best,trophies:D.t,w:D.w,l:D.l,wk:wkKey(),wr:weekReps(),pro:false,updated:Date.now()});$('lbnote').textContent=''}
   catch(e){$('lbnote').textContent='Could not save to the shared leaderboard (you may need edit access).'}
   try{await db.doc('members/'+myId).set({name:P.name,h:P.h,w:P.w,goal:P.goal,joined:P.joined||P.trial||Date.now(),subUntil:P.subUntil||0,total:total,best:best,trophies:D.t,last:Date.now()})}catch(e){}
   saving=false;
@@ -511,7 +533,7 @@ $('allow').onclick=async function(){
 $('skip').onclick=function(){view('app')};
 
 /* ---------- Subscription (demo) ---------- */
-function openPay(m){$('paym').textContent=m||'';setupPay();renderPays();$('pay').style.display='block'}
+function openPay(m){}
 $('payx').onclick=function(){$('pay').style.display='none'};
 var PAYS=[];
 function payNote(kind,t){var n=$('pnote');n.className=kind==='ok'?'ok':'bad';n.textContent=t}
@@ -655,7 +677,7 @@ function loop(ts){
 function popRep(){var b=$('bigc');if(b)b.textContent=session;var p=$('plus');if(p){p.classList.remove('go');void p.offsetWidth;p.classList.add('go')}}
 function registerRep(){
         session++;total++;if(session>best)best=session;popRep();
-        var k=dkey(),before=days[k]||0;days[k]=before+1;
+        var k=dkey(),before=days[k]||0;days[k]=before+1;bumpWeek();
         var cEl=$('count');cEl.textContent=session;cEl.classList.remove('pop');void cEl.offsetWidth;cEl.classList.add('pop');if(ls('pu_vib')!=='0'&&navigator.vibrate)try{navigator.vibrate(40)}catch(e){}
         say(before+1===P.goal?'🎉 Daily goal reached!':'✅ Good rep!','ok');
         $('rg').textContent='Today '+days[k]+' / '+P.goal;saveLocal();render();if(duel&&duel.live)duelRep();
@@ -732,18 +754,27 @@ $('stop').onclick=function(){
 
 /* ---------- Sunday Grand Finale ---------- */
 var FIN=[],PRIZE=[1000,500,100];
-function wkStart(){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
-function wkKey(){return dkey(wkStart().getTime())}
-function weekReps(){var s=wkStart(),t=0;for(var i=0;i<7;i++){t+=days[dkey(new Date(s.getFullYear(),s.getMonth(),s.getDate()+i).getTime())]||0}return t}
+var IST=19800000,RESET_H=3600000,WK;
+function wkStartMs(){var d=new Date(Date.now()+IST-RESET_H),dow=(d.getUTCDay()+6)%7;return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-dow)-IST+RESET_H}
+function wkKey(){var d=new Date(wkStartMs()+IST);return 'W'+d.getUTCFullYear()+'-'+(d.getUTCMonth()+1)+'-'+d.getUTCDate()}
+function weekReps(){
+  var k=wkKey();
+  if(WK===undefined){try{WK=JSON.parse(ls('pu_wk')||'null')}catch(e){WK=null}}
+  if(!WK){var t=0,ms=wkStartMs();for(var i=0;i<7;i++)t+=days[dkey(ms+i*DAY)]||0;WK={k:k,n:t};ls('pu_wk',JSON.stringify(WK))}
+  else if(WK.k!==k){WK={k:k,n:0};ls('pu_wk',JSON.stringify(WK))}
+  return WK.n;
+}
+function bumpWeek(){weekReps();WK.n++;ls('pu_wk',JSON.stringify(WK))}
+var WKNOW=wkKey();
+setInterval(function(){if(wkKey()!==WKNOW&&$('cam').className.indexOf('on')<0)location.reload()},30000);
 function fmt(n){return '\u20b9'+n.toLocaleString('en-IN')}
 function renderFinale(){
   if(!P)return;
-  var ms=wkStart().getTime()+7*DAY-Date.now(),dd=Math.floor(ms/DAY),hh=Math.floor(ms%DAY/3600000),mm=Math.floor(ms%3600000/60000);
-  $('fcd').textContent=(new Date().getDay()===0?'Finale day! ':'')+'Ends in '+(dd>0?dd+'d ':'')+hh+'h '+mm+'m';
+  var ms=wkStartMs()+7*DAY-Date.now(),dd=Math.floor(ms/DAY),hh=Math.floor(ms%DAY/3600000),mm=Math.floor(ms%3600000/60000);
+  $('fcd').textContent=(new Date().getDay()===0?'Finale day! ':'')+'Resets Mon 1 AM \u00b7 in '+(dd>0?dd+'d ':'')+hh+'h '+mm+'m';
   var mine=weekReps(),idx=FIN.findIndex(function(r){return r.id===myId}),t;
-  if(!isPro())t='Subscribe to PushUp Pro to enter. You have '+mine+' pushups this week.';
-  else if(mine<1)t='Do your first pushup this week to enter.';
-  else t='This week: '+mine+' pushups'+(idx>=0?' \u00b7 Rank #'+(idx+1)+(idx<3?' \u00b7 prize '+fmt(PRIZE[idx]):''):'');
+  if(mine<1)t='Do your first pushup this week to enter.';
+  else t='This week: '+mine+' pushups'+(idx>=0?' \u00b7 Rank #'+(idx+1)+'':'');
   $('fme').textContent=t;
   var ol=$('fl');ol.textContent='';
   if(!FIN.length){var e=document.createElement('li');e.className='mut';e.textContent='No entries yet this week. Be the first!';ol.appendChild(e);return}
@@ -751,7 +782,7 @@ function renderFinale(){
     var li=document.createElement('li');if(r.id===myId)li.className='me';
     var a=document.createElement('b');a.textContent=i<3?['\ud83e\udd47','\ud83e\udd48','\ud83e\udd49'][i]:(i+1);
     var n=document.createElement('span');n.className='n';n.textContent=r.name;
-    var c=document.createElement('b');c.textContent=(i<3?fmt(PRIZE[i])+' \u00b7 ':'')+r.wr;
+    var c=document.createElement('b');c.textContent=r.wr;
     li.appendChild(a);li.appendChild(n);li.appendChild(c);ol.appendChild(li);
   });
 }
@@ -762,7 +793,7 @@ setInterval(renderFinale,60000);
 var D=jp(ls('pu_duel'),{t:0,w:0,l:0,ap:[]}),duel=null,mref=null,munsub=null,tick=null;
 var WIN=30,LOSS=20,DUR=60;
 function saveD(){ls('pu_duel',JSON.stringify(D))}
-function isPro(){return !!P&&P.subUntil>Date.now()}
+function isPro(){return !!P}
 function dmsg(t){$('dmsg').textContent=t}
 function renderDuel(){
   $('dtro').textContent=D.t;$('dwl').textContent=D.w+' W · '+D.l+' L';
@@ -896,7 +927,7 @@ function afterDb(){
     if(P&&P.subUntil!==u){P.subUntil=u;saveLocal();render();renderDuel();pushScore();if(u>Date.now())$('pay').style.display='none'}
   },function(){});
   db.collection('scores').where('wk','==',wkKey()).limit(100).onSnapshot(function(s){
-    FIN=s.docs.map(function(d){var x=d.data();return{id:d.id,name:String(x.name||'Anonymous'),wr:Number(x.wr)||0,pro:x.pro===true}}).filter(function(r){return r.pro&&r.wr>0}).sort(function(a,b){return b.wr-a.wr});
+    FIN=s.docs.map(function(d){var x=d.data();return{id:d.id,name:String(x.name||'Anonymous'),wr:Number(x.wr)||0,pro:x.pro===true}}).filter(function(r){return r.wr>0}).sort(function(a,b){return b.wr-a.wr});
     renderFinale();
   },function(){});
   db.collection('scores').orderBy('trophies','desc').limit(50).onSnapshot(function(s){
